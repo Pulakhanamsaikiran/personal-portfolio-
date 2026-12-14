@@ -8,8 +8,18 @@ import { CERTIFICATIONS, PERSONAL_INFO } from "@/data/portfolioData";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function Certifications() {
+const CERT_ACCENTS = [
+  "from-violet-500/30 to-cyan-500/10",
+  "from-cyan-500/30 to-blue-500/10",
+  "from-emerald-500/30 to-teal-500/10",
+];
+
+export default function Certifications({
+  certifications = CERTIFICATIONS,
+  info = PERSONAL_INFO,
+}) {
   const sectionRef = useRef(null);
+  const certList = certifications.length > 0 ? certifications : CERTIFICATIONS;
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia(
@@ -39,41 +49,57 @@ export default function Certifications() {
     <section
       id="certifications"
       ref={sectionRef}
-      className="relative py-24 sm:py-32 px-4 sm:px-6"
+      className="relative py-12 sm:py-16 px-4 sm:px-6"
     >
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-cyan-400 mb-3">
               <Award className="w-3.5 h-3.5" />
-              <span>05 // Certifications</span>
+              <span>{info.certificationsLabel || "05 // Certifications"}</span>
             </div>
             <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white">
-              Licenses &amp; <span className="text-gradient">Certifications.</span>
+              {(() => {
+                const heading =
+                  info.certificationsHeading || "Licenses & Certifications.";
+                const words = heading.trim().split(/\s+/);
+                if (words.length <= 1) {
+                  return <span className="text-gradient">{heading}</span>;
+                }
+                const lead = words.slice(0, -1).join(" ");
+                const tail = words[words.length - 1];
+                return (
+                  <>
+                    {lead} <span className="text-gradient">{tail}</span>
+                  </>
+                );
+              })()}
             </h2>
           </div>
 
           <a
-            href={PERSONAL_INFO.linkedin}
+            href={info.linkedin}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 self-start lg:self-auto rounded-full glass-card px-4 py-2 text-xs sm:text-sm text-zinc-300 hover:text-white border border-white/10 hover:border-cyan-400/40 transition-colors"
           >
             <BadgeCheck className="w-4 h-4 text-cyan-400" />
-            <span>View All on LinkedIn ({PERSONAL_INFO.linkedinDisplay})</span>
+            <span>View All on LinkedIn ({info.linkedinDisplay})</span>
             <ExternalLink className="w-3.5 h-3.5 opacity-70" />
           </a>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {CERTIFICATIONS.map((cert) => (
-            <article
-              key={cert.id}
-              className="cert-card group glass-card rounded-3xl p-6 sm:p-7 border border-white/10 hover:border-violet-400/45 transition-colors relative overflow-hidden flex flex-col justify-between"
-            >
-              <div
-                className={`absolute inset-x-0 top-0 h-28 bg-gradient-to-b ${cert.accent} opacity-60 group-hover:opacity-100 transition-opacity pointer-events-none`}
-              />
+          {certList.map((cert, idx) => {
+            const accent = cert.accent || CERT_ACCENTS[idx % CERT_ACCENTS.length];
+            return (
+              <article
+                key={cert._id || cert.id || cert.title}
+                className="cert-card group glass-card rounded-3xl p-6 sm:p-7 border border-white/10 hover:border-violet-400/45 transition-colors relative overflow-hidden flex flex-col justify-between"
+              >
+                <div
+                  className={`absolute inset-x-0 top-0 h-28 bg-gradient-to-b ${accent} opacity-60 group-hover:opacity-100 transition-opacity pointer-events-none`}
+                />
 
               <div className="relative z-10">
                 <div className="flex items-center justify-between gap-2 mb-5">
@@ -95,7 +121,7 @@ export default function Certifications() {
 
               <div className="relative z-10 pt-4 border-t border-white/10 flex items-center justify-between gap-2">
                 <div className="flex flex-wrap gap-1.5">
-                  {cert.skills.map((skill) => (
+                  {(cert.skills || []).map((skill) => (
                     <span
                       key={skill}
                       className="text-[11px] font-mono text-zinc-300 bg-white/5 px-2.5 py-1 rounded-md border border-white/5"
@@ -105,7 +131,7 @@ export default function Certifications() {
                   ))}
                 </div>
                 <a
-                  href={cert.credentialUrl}
+                  href={cert.credentialUrl || info.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Verify ${cert.title}`}
@@ -115,7 +141,8 @@ export default function Certifications() {
                 </a>
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

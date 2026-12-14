@@ -18,7 +18,7 @@ import { PERSONAL_INFO } from "@/data/portfolioData";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function Contact() {
+export default function Contact({ info = PERSONAL_INFO }) {
   const sectionRef = useRef(null);
   const [copied, setCopied] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -55,11 +55,11 @@ export default function Contact() {
 
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(PERSONAL_INFO.email);
+      await navigator.clipboard.writeText(info.email);
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
     } catch {
-      window.location.href = `mailto:${PERSONAL_INFO.email}`;
+      window.location.href = `mailto:${info.email}`;
     }
   };
 
@@ -76,7 +76,7 @@ export default function Contact() {
     const body = encodeURIComponent(
       `Name: ${formData.name}\nEmail: ${formData.email}\nPhone: ${formData.phone}\n\nProject / Message:\n${formData.message}`
     );
-    window.location.href = `mailto:${PERSONAL_INFO.email}?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:${info.email}?subject=${subject}&body=${body}`;
     setSubmitted(true);
   };
 
@@ -89,7 +89,7 @@ export default function Contact() {
     <section
       id="contact"
       ref={sectionRef}
-      className="relative py-24 sm:py-32 px-4 sm:px-6"
+      className="relative py-12 sm:py-16 px-4 sm:px-6"
     >
       <div className="mx-auto max-w-6xl">
         <div className="contact-reveal glass-card rounded-[2rem] p-7 sm:p-12 border border-white/10 relative overflow-hidden">
@@ -102,18 +102,30 @@ export default function Contact() {
             <div className="lg:col-span-5 space-y-6">
               <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-cyan-400">
                 <Send className="w-3.5 h-3.5" />
-                <span>06 // Get In Touch</span>
+                <span>{info.contactLabel || "06 // Get In Touch"}</span>
               </div>
 
               <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
-                Let&apos;s build something{" "}
-                <span className="text-gradient">extraordinary.</span>
+                {(() => {
+                  const heading =
+                    info.contactHeading || "Let's build something extraordinary.";
+                  const words = heading.trim().split(/\s+/);
+                  if (words.length <= 1) {
+                    return <span className="text-gradient">{heading}</span>;
+                  }
+                  const lead = words.slice(0, -1).join(" ");
+                  const tail = words[words.length - 1];
+                  return (
+                    <>
+                      {lead} <span className="text-gradient">{tail}</span>
+                    </>
+                  );
+                })()}
               </h2>
 
               <p className="text-zinc-400 text-sm sm:text-base leading-relaxed">
-                Have a project in mind, a full-time opportunity, or want to
-                collaborate on Node.js, React, or Next.js? Fill out the form or
-                reach out directly.
+                {info.contactSubtitle ||
+                  "Have a project in mind, a full-time opportunity, or want to collaborate on Node.js, React, or Next.js? Fill out the form or reach out directly."}
               </p>
 
               {/* Direct Email Copy Box */}
@@ -125,7 +137,7 @@ export default function Contact() {
                 >
                   <span className="inline-flex items-center gap-2.5 truncate">
                     <Mail className="w-4 h-4 text-cyan-400 shrink-0" />
-                    <span className="truncate">{PERSONAL_INFO.email}</span>
+                    <span className="truncate">{info.email}</span>
                   </span>
                   {copied ? (
                     <span className="inline-flex items-center gap-1 text-xs font-mono text-emerald-400 shrink-0">
@@ -142,16 +154,16 @@ export default function Contact() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <a
-                    href={PERSONAL_INFO.linkedin}
+                    href={info.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-2.5 rounded-2xl bg-white/5 border border-white/10 px-4 py-3 text-sm text-zinc-300 hover:text-white hover:bg-white/10 transition-colors"
                   >
                     <LinkedinIcon className="w-4 h-4 text-cyan-400 shrink-0" />
-                    <span className="truncate">{PERSONAL_INFO.linkedinDisplay}</span>
+                    <span className="truncate">{info.linkedinDisplay}</span>
                   </a>
                   <a
-                    href={PERSONAL_INFO.github}
+                    href={info.github}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-2.5 rounded-2xl bg-white/5 border border-white/10 px-4 py-3 text-sm text-zinc-300 hover:text-white hover:bg-white/10 transition-colors"
@@ -176,7 +188,7 @@ export default function Contact() {
                   <p className="text-sm sm:text-base text-zinc-400 max-w-md mx-auto">
                     Your email client has been opened with your project details
                     addressed to{" "}
-                    <span className="text-cyan-300">{PERSONAL_INFO.email}</span>.
+                    <span className="text-cyan-300">{info.email}</span>.
                     I&apos;ll get back to you soon!
                   </p>
                   <button

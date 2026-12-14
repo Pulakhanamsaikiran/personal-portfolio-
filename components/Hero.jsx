@@ -7,7 +7,7 @@ import { ArrowDown, ArrowUpRight, Mail, Sparkles } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/SocialIcons";
 import { PERSONAL_INFO } from "@/data/portfolioData";
 
-export default function Hero() {
+export default function Hero({ info = PERSONAL_INFO, projectCount = 10 }) {
   const heroRef = useRef(null);
   const portraitRef = useRef(null);
   const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0, glareX: 50, glareY: 50 });
@@ -124,10 +124,15 @@ export default function Hero() {
     setTilt({ rotateX: 0, rotateY: 0, glareX: 50, glareY: 50 });
   };
 
+  const nameParts = (info.fullName || PERSONAL_INFO.fullName).trim().split(/\s+/);
+  const firstLineName = nameParts[0] || "Pulakhanam";
+  const secondLineName =
+    nameParts.length > 1 ? `${nameParts.slice(1).join(" ")}.` : "";
+
   return (
     <section
       ref={heroRef}
-      className="relative min-h-screen flex items-center pt-28 pb-20 px-4 sm:px-6 overflow-hidden"
+      className="relative min-h-[88vh] flex items-center pt-24 pb-12 px-4 sm:px-6 overflow-hidden"
     >
       {/* Left-side GSAP Animated Ambient Background */}
       <div
@@ -149,31 +154,33 @@ export default function Hero() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
               </span>
-              <span>{PERSONAL_INFO.availability}</span>
+              <span>{info.availability}</span>
             </div>
 
             {/* Headline */}
             <h1 className="font-display text-4xl sm:text-6xl xl:text-[4.25rem] font-bold tracking-tight leading-[1.05] mb-6">
               <span className="block overflow-hidden">
                 <span className="hero-title-line block text-white">
-                  Pulakhanam
+                  {firstLineName}
                 </span>
               </span>
-              <span className="block overflow-hidden">
-                <span className="hero-title-line block text-gradient">
-                  Sai Kiran.
+              {secondLineName && (
+                <span className="block overflow-hidden">
+                  <span className="hero-title-line block text-gradient">
+                    {secondLineName}
+                  </span>
                 </span>
-              </span>
+              )}
               <span className="block overflow-hidden">
                 <span className="hero-title-line block text-zinc-200 text-2xl sm:text-4xl xl:text-5xl mt-2 font-semibold">
-                  Full-Stack &amp; 3D Web Builder
+                  {info.heroTitle || "Full-Stack & 3D Web Builder"}
                 </span>
               </span>
             </h1>
 
             {/* Subtitle */}
             <p className="hero-sub text-base sm:text-lg text-zinc-400 max-w-xl leading-relaxed mb-9">
-              {PERSONAL_INFO.tagline}
+              {info.tagline}
             </p>
 
             {/* CTA Buttons */}
@@ -182,25 +189,25 @@ export default function Hero() {
                 href="#projects"
                 className="hero-cta group inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-cyan-500 px-6 py-3.5 text-sm sm:text-base font-semibold text-white shadow-lg shadow-violet-600/25 hover:shadow-violet-500/45 hover:scale-[1.02] transition-all"
               >
-                Explore 10 Projects
+                Explore {projectCount} Projects
                 <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </a>
 
               <a
-                href={PERSONAL_INFO.linkedin}
+                href={info.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hero-cta inline-flex items-center gap-2 rounded-2xl glass-card px-6 py-3.5 text-sm sm:text-base font-medium text-zinc-200 hover:text-white hover:border-white/25 transition-all"
               >
                 <LinkedinIcon className="w-4 h-4 text-cyan-400" />
-                {PERSONAL_INFO.linkedinDisplay}
+                {info.linkedinDisplay}
               </a>
             </div>
 
             {/* Quick Social Strip */}
             <div className="hero-cta flex flex-wrap items-center gap-4 sm:gap-5 text-sm text-zinc-400">
               <a
-                href={PERSONAL_INFO.github}
+                href={info.github}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 hover:text-white transition-colors"
@@ -210,7 +217,7 @@ export default function Hero() {
               </a>
               <span className="text-zinc-700">/</span>
               <a
-                href={PERSONAL_INFO.linkedin}
+                href={info.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 hover:text-white transition-colors"
@@ -220,11 +227,11 @@ export default function Hero() {
               </a>
               <span className="text-zinc-700">/</span>
               <a
-                href={`mailto:${PERSONAL_INFO.email}`}
+                href={`mailto:${info.email}`}
                 className="inline-flex items-center gap-2 hover:text-white transition-colors"
               >
                 <Mail className="w-4 h-4 text-emerald-400" />
-                <span>{PERSONAL_INFO.email}</span>
+                <span>{info.email}</span>
               </a>
             </div>
           </div>
@@ -258,10 +265,11 @@ export default function Hero() {
                 {/* Image Container */}
                 <div className="relative aspect-[4/5] w-full rounded-[1.5rem] overflow-hidden bg-gradient-to-b from-zinc-900 to-black">
                   <Image
-                    src={PERSONAL_INFO.profileImage}
-                    alt={PERSONAL_INFO.fullName}
+                    src={info.profileImage || PERSONAL_INFO.profileImage}
+                    alt={info.fullName || PERSONAL_INFO.fullName}
                     fill
                     priority
+                    unoptimized
                     sizes="(max-width: 768px) 90vw, 390px"
                     className="object-cover object-top scale-[1.02]"
                   />
@@ -273,10 +281,10 @@ export default function Hero() {
                   <div className="absolute bottom-4 left-4 right-4 z-10 flex items-end justify-between">
                     <div>
                       <p className="font-mono text-[11px] uppercase tracking-widest text-cyan-300">
-                        Creative Developer
+                        {info.portraitLabel || "Creative Developer"}
                       </p>
                       <p className="font-display text-lg font-bold text-white">
-                        {PERSONAL_INFO.fullName}
+                        {info.fullName}
                       </p>
                     </div>
                     <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-cyan-300">

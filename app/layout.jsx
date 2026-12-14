@@ -33,6 +33,11 @@ export const metadata = {
     "Three.js",
     "GSAP",
   ],
+  icons: {
+    icon: "/assets/logo.png",
+    shortcut: "/assets/logo.png",
+    apple: "/assets/logo.png",
+  },
   openGraph: {
     title: "Pulakhanam Sai Kiran — Creative Developer Portfolio",
     description:

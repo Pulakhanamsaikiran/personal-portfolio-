@@ -14,8 +14,20 @@ import { EDUCATION, EXPERIENCE } from "@/data/portfolioData";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function Experience() {
+const EDU_ACCENTS = [
+  "from-violet-500/30 to-cyan-500/10",
+  "from-cyan-500/30 to-blue-500/10",
+  "from-emerald-500/30 to-teal-500/10",
+];
+
+export default function Experience({
+  experience = EXPERIENCE,
+  education = EDUCATION,
+  info = {},
+}) {
   const sectionRef = useRef(null);
+  const expList = experience.length > 0 ? experience : EXPERIENCE;
+  const eduList = education.length > 0 ? education : EDUCATION;
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia(
@@ -53,13 +65,13 @@ export default function Experience() {
     return () => ctx.revert();
   }, []);
 
-  const currentRole = EXPERIENCE[0];
+  const currentRole = expList[0];
 
   return (
     <section
       id="experience"
       ref={sectionRef}
-      className="relative py-24 sm:py-32 px-4 sm:px-6"
+      className="relative py-12 sm:py-16 px-4 sm:px-6"
     >
       <div className="mx-auto max-w-6xl">
         {/* Section Header */}
@@ -67,15 +79,28 @@ export default function Experience() {
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-violet-400 mb-3">
               <Briefcase className="w-3.5 h-3.5" />
-              <span>04 // Experience &amp; Education</span>
+              <span>{info.experienceLabel || "04 // Experience & Education"}</span>
             </div>
             <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white">
-              Career &amp; <span className="text-gradient">Education.</span>
+              {(() => {
+                const heading = info.experienceHeading || "Career & Education.";
+                const words = heading.trim().split(/\s+/);
+                if (words.length <= 1) {
+                  return <span className="text-gradient">{heading}</span>;
+                }
+                const lead = words.slice(0, -1).join(" ");
+                const tail = words[words.length - 1];
+                return (
+                  <>
+                    {lead} <span className="text-gradient">{tail}</span>
+                  </>
+                );
+              })()}
             </h2>
           </div>
           <p className="text-sm sm:text-base text-zinc-400 max-w-md">
-            Currently building backend systems at Colourmoon, backed by a B.Tech
-            in EEE and 10+ shipped web platforms.
+            {info.experienceSubtitle ||
+              "Currently building backend systems at Colourmoon, backed by a B.Tech in EEE and 10+ shipped web platforms."}
           </p>
         </div>
 
@@ -130,44 +155,48 @@ export default function Experience() {
         </div>
 
         <div className="edu-grid grid grid-cols-1 md:grid-cols-3 gap-6">
-          {EDUCATION.map((edu) => (
-            <div
-              key={edu.id}
-              className="edu-card group glass-card rounded-3xl p-6 sm:p-7 border border-white/10 hover:border-cyan-400/40 transition-colors relative overflow-hidden flex flex-col justify-between"
-            >
+          {eduList.map((edu, idx) => {
+            const displayId = edu.id || String(idx + 1).padStart(2, "0");
+            const accent = edu.accent || EDU_ACCENTS[idx % EDU_ACCENTS.length];
+            return (
               <div
-                className={`absolute inset-x-0 top-0 h-28 bg-gradient-to-b ${edu.accent} opacity-60 group-hover:opacity-100 transition-opacity pointer-events-none`}
-              />
+                key={edu._id || displayId}
+                className="edu-card group glass-card rounded-3xl p-6 sm:p-7 border border-white/10 hover:border-cyan-400/40 transition-colors relative overflow-hidden flex flex-col justify-between"
+              >
+                <div
+                  className={`absolute inset-x-0 top-0 h-28 bg-gradient-to-b ${accent} opacity-60 group-hover:opacity-100 transition-opacity pointer-events-none`}
+                />
 
-              <div className="relative z-10">
-                <div className="flex items-center justify-between gap-2 mb-5">
-                  <span className="font-mono text-xs text-zinc-400 px-2.5 py-1 rounded-full bg-white/5 border border-white/10">
-                    {edu.id}
-                  </span>
-                  <span className="font-mono text-xs text-cyan-300 bg-cyan-500/10 border border-cyan-500/20 px-3 py-1 rounded-full">
-                    {edu.period}
-                  </span>
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between gap-2 mb-5">
+                    <span className="font-mono text-xs text-zinc-400 px-2.5 py-1 rounded-full bg-white/5 border border-white/10">
+                      {displayId}
+                    </span>
+                    <span className="font-mono text-xs text-cyan-300 bg-cyan-500/10 border border-cyan-500/20 px-3 py-1 rounded-full">
+                      {edu.period}
+                    </span>
+                  </div>
+
+                  <h3 className="font-display text-xl font-bold text-white mb-1">
+                    {edu.degree}
+                  </h3>
+                  <p className="text-xs font-medium text-violet-300 mb-4">
+                    {edu.subtitle}
+                  </p>
                 </div>
 
-                <h3 className="font-display text-xl font-bold text-white mb-1">
-                  {edu.degree}
-                </h3>
-                <p className="text-xs font-medium text-violet-300 mb-4">
-                  {edu.subtitle}
-                </p>
+                <div className="relative z-10 pt-4 border-t border-white/10 flex items-center justify-between gap-2 text-xs text-zinc-300">
+                  <span className="inline-flex items-center gap-1.5 leading-snug">
+                    <MapPin className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                    <span>{edu.institution}</span>
+                  </span>
+                  <span className="font-mono text-[11px] text-emerald-400 shrink-0">
+                    {edu.status}
+                  </span>
+                </div>
               </div>
-
-              <div className="relative z-10 pt-4 border-t border-white/10 flex items-center justify-between gap-2 text-xs text-zinc-300">
-                <span className="inline-flex items-center gap-1.5 leading-snug">
-                  <MapPin className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                  <span>{edu.institution}</span>
-                </span>
-                <span className="font-mono text-[11px] text-emerald-400 shrink-0">
-                  {edu.status}
-                </span>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

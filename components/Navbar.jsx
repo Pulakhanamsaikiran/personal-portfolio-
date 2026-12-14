@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Image from "next/image";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/SocialIcons";
 import { PERSONAL_INFO } from "@/data/portfolioData";
@@ -14,7 +15,7 @@ const NAV_LINKS = [
   { label: "Contact", href: "#contact" },
 ];
 
-export default function Navbar() {
+export default function Navbar({ info = PERSONAL_INFO }) {
   const [scrolled, setScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -45,16 +46,23 @@ export default function Navbar() {
             : "bg-transparent px-3 py-3"
         } flex items-center justify-between`}
       >
-        {/* Monogram */}
+        {/* Brand Logo */}
         <a
           href="#"
-          className="font-display text-lg sm:text-xl font-bold tracking-tight flex items-center gap-2 group"
+          className="font-display text-lg sm:text-xl font-bold tracking-tight flex items-center gap-3 group"
         >
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-cyan-400 text-black font-bold text-xs group-hover:scale-105 transition-transform">
-            {PERSONAL_INFO.monogram}
+          <span className="relative flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-xl bg-white/5 border border-white/10 overflow-hidden group-hover:scale-105 group-hover:border-cyan-400/40 transition-all">
+            <Image
+              src={info.logoImage || PERSONAL_INFO.logoImage}
+              alt={`${info.name || PERSONAL_INFO.name} Logo`}
+              width={56}
+              height={56}
+              priority
+              className="h-full w-full object-contain"
+            />
           </span>
           <span className="text-white">
-            {PERSONAL_INFO.name}
+            {info.name || PERSONAL_INFO.name}
             <span className="text-cyan-400">.</span>
           </span>
         </a>
@@ -76,7 +84,7 @@ export default function Navbar() {
         {/* Right Actions */}
         <div className="hidden md:flex items-center gap-3">
           <a
-            href={PERSONAL_INFO.github}
+            href={info.github}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub"
@@ -85,7 +93,7 @@ export default function Navbar() {
             <GithubIcon className="w-4 h-4" />
           </a>
           <a
-            href={PERSONAL_INFO.linkedin}
+            href={info.linkedin}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="LinkedIn"
@@ -129,7 +137,7 @@ export default function Navbar() {
           <div className="pt-3 border-t border-white/10 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <a
-                href={PERSONAL_INFO.github}
+                href={info.github}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2 rounded-lg bg-white/5 text-zinc-300"
@@ -137,7 +145,7 @@ export default function Navbar() {
                 <GithubIcon className="w-4 h-4" />
               </a>
               <a
-                href={PERSONAL_INFO.linkedin}
+                href={info.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="p-2 rounded-lg bg-white/5 text-zinc-300"

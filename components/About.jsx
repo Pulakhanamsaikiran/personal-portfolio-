@@ -8,7 +8,7 @@ import { PERSONAL_INFO } from "@/data/portfolioData";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function About() {
+export default function About({ info = PERSONAL_INFO, projectCount = 10 }) {
   const sectionRef = useRef(null);
   const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
 
@@ -77,7 +77,7 @@ export default function About() {
     <section
       id="about"
       ref={sectionRef}
-      className="relative py-24 sm:py-32 px-4 sm:px-6"
+      className="relative py-12 sm:py-16 px-4 sm:px-6"
     >
       <div className="mx-auto max-w-6xl">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
@@ -89,20 +89,34 @@ export default function About() {
             </div>
 
             <h2 className="about-reveal font-display text-3xl sm:text-5xl font-bold tracking-tight text-white">
-              Engineering meets{" "}
-              <span className="text-gradient">interactive craft.</span>
+              {(() => {
+                const heading =
+                  info.aboutHeading || "Engineering meets interactive craft.";
+                const words = heading.trim().split(/\s+/);
+                if (words.length <= 2) {
+                  return <span className="text-gradient">{heading}</span>;
+                }
+                const lead = words.slice(0, -2).join(" ");
+                const tail = words.slice(-2).join(" ");
+                return (
+                  <>
+                    {lead} <span className="text-gradient">{tail}</span>
+                  </>
+                );
+              })()}
             </h2>
 
             <div className="about-reveal space-y-4 text-zinc-400 text-base sm:text-lg leading-relaxed">
-              {PERSONAL_INFO.bio.map((paragraph, idx) => (
+              {(info.bio || PERSONAL_INFO.bio).map((paragraph, idx) => (
                 <p key={idx}>{paragraph}</p>
               ))}
             </div>
 
             {/* Stats Grid */}
             <div className="about-reveal stats-grid grid grid-cols-3 gap-4 pt-4">
-              {PERSONAL_INFO.stats.map((stat) => {
-                const match = String(stat.value).match(/^(\d+)(.*)$/);
+              {(info.stats || PERSONAL_INFO.stats).map((stat, idx) => {
+                const displayVal = idx === 0 ? `${projectCount}+` : stat.value;
+                const match = String(displayVal).match(/^(\d+)(.*)$/);
                 const targetNum = match ? match[1] : "0";
                 const suffix = match ? match[2] : "";
 
@@ -116,7 +130,7 @@ export default function About() {
                       data-target={targetNum}
                       data-suffix={suffix}
                     >
-                      {stat.value}
+                      {displayVal}
                     </div>
                     <div className="text-xs sm:text-sm text-zinc-400 mt-1">
                       {stat.label}
@@ -146,7 +160,7 @@ export default function About() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-xs font-mono text-zinc-400">
                     <Terminal className="w-4 h-4 text-violet-400" />
-                    <span>pulakhanam.saikiran.js</span>
+                    <span>{info.codeFileName || "pulakhanam.saikiran.js"}</span>
                   </div>
                   <div className="flex gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-full bg-rose-500/70" />
@@ -158,11 +172,11 @@ export default function About() {
                 <pre className="font-mono text-xs sm:text-sm leading-relaxed text-zinc-300 overflow-x-auto">
                   <code>
 {`const developer = {
-  name: "${PERSONAL_INFO.fullName}",
-  email: "${PERSONAL_INFO.email}",
-  projectsShipped: 10,
-  stack: ["Next.js", "Three.js", "GSAP"],
-  openToWork: true
+  name: "${info.fullName}",
+  email: "${info.email}",
+  projectsShipped: ${projectCount},
+  stack: ${JSON.stringify(info.codeStack || ["Next.js", "Three.js", "GSAP"])},
+  openToWork: ${info.openToWork !== undefined ? info.openToWork : true}
 };`}
                   </code>
                 </pre>
@@ -170,10 +184,10 @@ export default function About() {
                 <div className="pt-4 border-t border-white/10 flex items-center justify-between text-xs text-zinc-400">
                   <span className="inline-flex items-center gap-1.5">
                     <Code2 className="w-4 h-4 text-cyan-400" />
-                    JavaScript / JSX
+                    {info.codeFooterLeft || "JavaScript / JSX"}
                   </span>
                   <span className="text-emerald-400 font-mono">
-                    ● Ready to Collaborate
+                    {info.codeFooterRight || "● Ready to Collaborate"}
                   </span>
                 </div>
               </div>

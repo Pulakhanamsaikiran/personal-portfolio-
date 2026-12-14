@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import Scene3D from "@/components/Scene3D";
 import CustomCursor from "@/components/CustomCursor";
 import Navbar from "@/components/Navbar";
@@ -9,10 +11,19 @@ import Experience from "@/components/Experience";
 import Certifications from "@/components/Certifications";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
+import { getPortfolioContent } from "@/lib/portfolioDb";
 
 export const instant = false;
 
-export default function HomePage() {
+function PortfolioShell({ data }) {
+  const info = data?.info;
+  const projects = data?.projects;
+  const skills = data?.skills;
+  const experience = data?.experience;
+  const education = data?.education;
+  const certifications = data?.certifications;
+  const projectCount = projects?.length ?? 10;
+
   return (
     <div className="relative min-h-screen bg-[#050508] text-[#f4f4f6] noise-overlay">
       {/* Interactive 3D Three.js WebGL Background */}
@@ -31,20 +42,34 @@ export default function HomePage() {
       <CustomCursor />
 
       {/* Navigation */}
-      <Navbar />
+      <Navbar info={info} />
 
       {/* Main Content */}
       <main className="relative z-10">
-        <Hero />
-        <About />
-        <Skills />
-        <Projects />
-        <Experience />
-        <Certifications />
-        <Contact />
+        <Hero info={info} projectCount={projectCount} />
+        <About info={info} projectCount={projectCount} />
+        <Skills skills={skills} info={info} />
+        <Projects projects={projects} info={info} />
+        <Experience experience={experience} education={education} info={info} />
+        <Certifications certifications={certifications} info={info} />
+        <Contact info={info} />
       </main>
 
-      <Footer />
+      <Footer info={info} />
     </div>
+  );
+}
+
+async function DynamicPortfolio() {
+  await connection();
+  const data = await getPortfolioContent();
+  return <PortfolioShell data={data} />;
+}
+
+export default function HomePage() {
+  return (
+    <Suspense fallback={<PortfolioShell />}>
+      <DynamicPortfolio />
+    </Suspense>
   );
 }

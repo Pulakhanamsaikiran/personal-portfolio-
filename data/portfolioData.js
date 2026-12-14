@@ -13,6 +13,7 @@ export const PERSONAL_INFO = {
   linkedin: "https://www.linkedin.com/in/pulakhanam-sai-kiran",
   linkedinDisplay: "Pulakhanam sai kiran",
   profileImage: "/assets/profile.png",
+  logoImage: "/assets/logo.png",
   bio: [
     "I'm Pulakhanam Sai Kiran — a full-stack web developer and UI/UX-driven builder who transforms ideas into fast, visually unforgettable digital products.",
     "From luxury salon & astrology platforms to FinTech wealth portals, tax consulting systems, EdTech school websites, and growth agencies, I've delivered 10+ real-world web experiences with clean JavaScript/JSX architecture, 3D WebGL visuals, and GSAP motion.",

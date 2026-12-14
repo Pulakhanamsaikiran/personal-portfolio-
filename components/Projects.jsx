@@ -8,9 +8,42 @@ import { PROJECTS, PROJECT_CATEGORIES } from "@/data/portfolioData";
 
 gsap.registerPlugin(ScrollTrigger);
 
-function ProjectCard({ project }) {
+const STYLE_PRESETS = [
+  {
+    gradient: "from-violet-600/35 via-fuchsia-600/20 to-transparent",
+    borderGlow: "group-hover:border-violet-500/60",
+    badgeColor: "text-violet-300 bg-violet-500/10 border-violet-500/20",
+  },
+  {
+    gradient: "from-blue-600/35 via-cyan-500/20 to-transparent",
+    borderGlow: "group-hover:border-blue-400/60",
+    badgeColor: "text-blue-300 bg-blue-500/10 border-blue-500/20",
+  },
+  {
+    gradient: "from-rose-500/35 via-amber-500/20 to-transparent",
+    borderGlow: "group-hover:border-rose-400/60",
+    badgeColor: "text-rose-300 bg-rose-500/10 border-rose-500/20",
+  },
+  {
+    gradient: "from-emerald-500/35 via-teal-500/20 to-transparent",
+    borderGlow: "group-hover:border-emerald-400/60",
+    badgeColor: "text-emerald-300 bg-emerald-500/10 border-emerald-500/20",
+  },
+  {
+    gradient: "from-cyan-500/35 via-sky-500/20 to-transparent",
+    borderGlow: "group-hover:border-cyan-400/60",
+    badgeColor: "text-cyan-300 bg-cyan-500/10 border-cyan-500/20",
+  },
+];
+
+function ProjectCard({ project, index }) {
   const cardRef = useRef(null);
   const [spot, setSpot] = useState({ x: 50, y: 50, active: false });
+  const preset = STYLE_PRESETS[index % STYLE_PRESETS.length];
+  const borderGlow = project.borderGlow || preset.borderGlow;
+  const gradient = project.gradient || preset.gradient;
+  const badgeColor = project.badgeColor || preset.badgeColor;
+  const displayId = project.id || String(index + 1).padStart(2, "0");
 
   const handleMouseMove = (e) => {
     const card = cardRef.current;
@@ -49,7 +82,7 @@ function ProjectCard({ project }) {
       ref={cardRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={`project-card group glass-card rounded-3xl p-6 sm:p-7 border border-white/10 ${project.borderGlow} transition-colors relative overflow-hidden flex flex-col justify-between`}
+      className={`project-card group glass-card rounded-3xl p-6 sm:p-7 border border-white/10 ${borderGlow} transition-colors relative overflow-hidden flex flex-col justify-between`}
     >
       {/* Interactive Mouse Spotlight */}
       <div
@@ -63,16 +96,16 @@ function ProjectCard({ project }) {
 
       {/* Top Gradient Mesh */}
       <div
-        className={`absolute inset-x-0 top-0 h-36 bg-gradient-to-b ${project.gradient} opacity-55 group-hover:opacity-100 transition-opacity pointer-events-none`}
+        className={`absolute inset-x-0 top-0 h-36 bg-gradient-to-b ${gradient} opacity-55 group-hover:opacity-100 transition-opacity pointer-events-none`}
       />
 
       <div className="relative z-10">
         <div className="flex items-center justify-between gap-2 mb-5">
           <span className="font-mono text-xs text-zinc-400 px-2.5 py-1 rounded-full bg-white/5 border border-white/10">
-            #{project.id}
+            #{displayId}
           </span>
           <span
-            className={`font-mono text-[11px] px-2.5 py-1 rounded-full border ${project.badgeColor}`}
+            className={`font-mono text-[11px] px-2.5 py-1 rounded-full border ${badgeColor}`}
           >
             {project.category}
           </span>
@@ -103,14 +136,27 @@ function ProjectCard({ project }) {
   );
 }
 
-export default function Projects() {
+export default function Projects({ projects = PROJECTS, info = {} }) {
   const sectionRef = useRef(null);
   const [activeCategory, setActiveCategory] = useState("All");
 
+  const list = projects.length > 0 ? projects : PROJECTS;
+  const categories = [
+    "All",
+    ...Array.from(
+      new Set([
+        ...PROJECT_CATEGORIES.filter((c) => c !== "All"),
+        ...list.map((p) => p.category).filter(Boolean),
+      ])
+    ),
+  ].filter(
+    (cat) => cat === "All" || list.some((p) => p.category === cat)
+  );
+
   const filteredProjects =
     activeCategory === "All"
-      ? PROJECTS
-      : PROJECTS.filter((p) => p.category === activeCategory);
+      ? list
+      : list.filter((p) => p.category === activeCategory);
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia(
@@ -135,26 +181,28 @@ export default function Projects() {
     <section
       id="projects"
       ref={sectionRef}
-      className="relative py-24 sm:py-32 px-4 sm:px-6"
+      className="relative py-12 sm:py-16 px-4 sm:px-6"
     >
       <div className="mx-auto max-w-6xl">
         <div className="mb-10">
           <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-cyan-400 mb-3">
             <FolderGit2 className="w-3.5 h-3.5" />
-            <span>03 // Selected Work</span>
+            <span>{info.projectsLabel || "03 // Selected Work"}</span>
           </div>
           <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white">
-            <span className="text-gradient">Projects.</span>
+            <span className="text-gradient">
+              {info.projectsHeading || "Projects."}
+            </span>
           </h2>
         </div>
 
         {/* Category Filter Bar */}
         <div className="flex flex-wrap items-center gap-2.5 mb-10">
-          {PROJECT_CATEGORIES.map((category) => {
+          {categories.map((category) => {
             const count =
               category === "All"
-                ? PROJECTS.length
-                : PROJECTS.filter((p) => p.category === category).length;
+                ? list.length
+                : list.filter((p) => p.category === category).length;
             const isActive = activeCategory === category;
 
             return (
@@ -184,8 +232,12 @@ export default function Projects() {
 
         {/* Projects Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 perspective-1000">
-          {filteredProjects.map((project) => (
-            <ProjectCard key={project.id} project={project} />
+          {filteredProjects.map((project, idx) => (
+            <ProjectCard
+              key={project._id || project.id || project.title}
+              project={project}
+              index={idx}
+            />
           ))}
         </div>
       </div>
