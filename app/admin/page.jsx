@@ -62,7 +62,7 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#f4f6f9] flex flex-col items-center justify-center px-4 py-10 relative">
+    <main className="min-h-screen bg-[#f4f6f9] selection:bg-violet-600 selection:text-white flex flex-col items-center justify-center px-4 py-10 relative">
       {/* Login Card */}
       <div className="w-full max-w-[430px] bg-white rounded-2xl shadow-[0_20px_50px_rgba(15,23,42,0.08)] border border-slate-100 px-8 py-10 sm:px-10">
         {/* Brand Logo */}

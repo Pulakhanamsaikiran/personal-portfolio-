@@ -9,6 +9,7 @@ import Skills from "@/components/Skills";
 import Projects from "@/components/Projects";
 import Experience from "@/components/Experience";
 import Certifications from "@/components/Certifications";
+import Resume from "@/components/Resume";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import { getPortfolioContent } from "@/lib/portfolioDb";
@@ -52,6 +53,7 @@ function PortfolioShell({ data }) {
         <Projects projects={projects} info={info} />
         <Experience experience={experience} education={education} info={info} />
         <Certifications certifications={certifications} info={info} />
+        <Resume info={info} />
         <Contact info={info} />
       </main>
 

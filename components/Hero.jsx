@@ -21,59 +21,59 @@ export default function Hero({ info = PERSONAL_INFO, projectCount = 10 }) {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
 
-      tl.from(".hero-badge", {
-        y: 20,
-        opacity: 0,
-        duration: 0.6,
-      })
-        .from(
+      tl.fromTo(
+        ".hero-badge",
+        { y: 16, opacity: 0.25 },
+        { y: 0, opacity: 1, duration: 0.45, clearProps: "opacity,transform" }
+      )
+        .fromTo(
           ".hero-title-line",
+          { y: 40, opacity: 0.25 },
           {
-            y: 65,
-            opacity: 0,
-            duration: 0.85,
-            stagger: 0.12,
+            y: 0,
+            opacity: 1,
+            duration: 0.65,
+            stagger: 0.08,
+            clearProps: "opacity,transform",
           },
+          "-=0.25"
+        )
+        .fromTo(
+          ".hero-sub",
+          { y: 18, opacity: 0.25 },
+          { y: 0, opacity: 1, duration: 0.5, clearProps: "opacity,transform" },
           "-=0.35"
         )
-        .from(
-          ".hero-sub",
-          {
-            y: 24,
-            opacity: 0,
-            duration: 0.7,
-          },
-          "-=0.45"
-        )
-        .from(
+        .fromTo(
           ".hero-cta",
+          { y: 14, opacity: 0.25 },
           {
-            y: 20,
-            opacity: 0,
-            duration: 0.6,
-            stagger: 0.1,
-          },
-          "-=0.4"
-        )
-        .from(
-          ".hero-portrait-wrap",
-          {
-            scale: 0.9,
-            opacity: 0,
-            y: 30,
-            duration: 0.9,
-            ease: "power3.out",
-          },
-          "-=0.75"
-        )
-        .from(
-          ".hero-scroll",
-          {
-            opacity: 0,
-            y: -10,
-            duration: 0.6,
+            y: 0,
+            opacity: 1,
+            duration: 0.45,
+            stagger: 0.08,
+            clearProps: "opacity,transform",
           },
           "-=0.3"
+        )
+        .fromTo(
+          ".hero-portrait-wrap",
+          { scale: 0.94, opacity: 0.25, y: 20 },
+          {
+            scale: 1,
+            opacity: 1,
+            y: 0,
+            duration: 0.7,
+            ease: "power3.out",
+            clearProps: "opacity,transform",
+          },
+          "-=0.5"
+        )
+        .fromTo(
+          ".hero-scroll",
+          { opacity: 0.25, y: -8 },
+          { opacity: 1, y: 0, duration: 0.45, clearProps: "opacity,transform" },
+          "-=0.2"
         );
       gsap.to(".hero-left-aura-1", {
         x: 35,
@@ -132,7 +132,7 @@ export default function Hero({ info = PERSONAL_INFO, projectCount = 10 }) {
   return (
     <section
       ref={heroRef}
-      className="relative min-h-[88vh] flex items-center pt-24 pb-12 px-4 sm:px-6 overflow-hidden"
+      className="relative lg:min-h-[88vh] flex items-center pt-20 pb-8 sm:pt-24 sm:pb-12 px-4 sm:px-6 overflow-hidden"
     >
       {/* Left-side GSAP Animated Ambient Background */}
       <div
@@ -145,11 +145,11 @@ export default function Hero({ info = PERSONAL_INFO, projectCount = 10 }) {
       </div>
 
       <div className="mx-auto max-w-6xl w-full relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* Left Column — Editorial Intro */}
           <div className="lg:col-span-7">
             {/* Status Pill */}
-            <div className="hero-badge inline-flex items-center gap-2.5 rounded-full glass-card px-4 py-1.5 text-xs sm:text-sm text-zinc-300 mb-7">
+            <div className="hero-badge inline-flex items-center gap-2.5 rounded-full glass-card px-4 py-1.5 text-xs sm:text-sm text-zinc-300 mb-5 sm:mb-7">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
@@ -179,12 +179,12 @@ export default function Hero({ info = PERSONAL_INFO, projectCount = 10 }) {
             </h1>
 
             {/* Subtitle */}
-            <p className="hero-sub text-base sm:text-lg text-zinc-400 max-w-xl leading-relaxed mb-9">
+            <p className="hero-sub text-base sm:text-lg text-zinc-400 max-w-xl leading-relaxed mb-6 sm:mb-9">
               {info.tagline}
             </p>
 
             {/* CTA Buttons */}
-            <div className="flex flex-wrap items-center gap-4 mb-10">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-6 sm:mb-10">
               <a
                 href="#projects"
                 className="hero-cta group inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-cyan-500 px-6 py-3.5 text-sm sm:text-base font-semibold text-white shadow-lg shadow-violet-600/25 hover:shadow-violet-500/45 hover:scale-[1.02] transition-all"

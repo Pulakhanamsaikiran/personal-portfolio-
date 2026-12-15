@@ -27,7 +27,13 @@ export default function Experience({
 }) {
   const sectionRef = useRef(null);
   const expList = experience.length > 0 ? experience : EXPERIENCE;
-  const eduList = education.length > 0 ? education : EDUCATION;
+  const rawEduList = education.length > 0 ? education : EDUCATION;
+  const eduList = [...rawEduList].sort((a, b) => {
+    const yearA = parseInt((a.period || "").match(/\d{4}/)?.[0] || "9999", 10);
+    const yearB = parseInt((b.period || "").match(/\d{4}/)?.[0] || "9999", 10);
+    if (yearA !== yearB) return yearA - yearB;
+    return (a.period || "").length - (b.period || "").length;
+  });
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia(
@@ -71,7 +77,7 @@ export default function Experience({
     <section
       id="experience"
       ref={sectionRef}
-      className="relative py-12 sm:py-16 px-4 sm:px-6"
+      className="relative py-8 sm:py-14 px-4 sm:px-6"
     >
       <div className="mx-auto max-w-6xl">
         {/* Section Header */}
@@ -154,9 +160,9 @@ export default function Experience({
           <span>Academic Background</span>
         </div>
 
-        <div className="edu-grid grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="edu-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
           {eduList.map((edu, idx) => {
-            const displayId = edu.id || String(idx + 1).padStart(2, "0");
+            const displayId = String(idx + 1).padStart(2, "0");
             const accent = edu.accent || EDU_ACCENTS[idx % EDU_ACCENTS.length];
             return (
               <div

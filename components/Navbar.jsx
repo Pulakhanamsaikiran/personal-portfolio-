@@ -12,6 +12,7 @@ const NAV_LINKS = [
   { label: "Projects", href: "#projects" },
   { label: "Experience", href: "#experience" },
   { label: "Certifications", href: "#certifications" },
+  { label: "Resume", href: "#resume" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -32,7 +33,13 @@ export default function Navbar({ info = PERSONAL_INFO }) {
   }, []);
 
   return (
-    <header className="fixed top-0 inset-x-0 z-40 px-4 sm:px-6 pt-4">
+    <header
+      className={`fixed top-0 inset-x-0 z-40 px-4 sm:px-6 transition-all duration-300 ${
+        scrolled
+          ? "bg-[#050508] border-b border-white/10 py-2.5 shadow-xl shadow-black/60"
+          : "bg-transparent pt-4 pb-2"
+      }`}
+    >
       {/* Top Scroll Progress Line */}
       <div
         aria-hidden="true"
@@ -41,9 +48,7 @@ export default function Navbar({ info = PERSONAL_INFO }) {
       />
       <nav
         className={`mx-auto max-w-6xl rounded-2xl transition-all duration-300 ${
-          scrolled
-            ? "glass-card shadow-lg shadow-black/40 px-5 py-3"
-            : "bg-transparent px-3 py-3"
+          scrolled ? "bg-[#050508] px-2 py-1" : "bg-transparent px-3 py-2"
         } flex items-center justify-between`}
       >
         {/* Brand Logo */}
@@ -105,7 +110,7 @@ export default function Navbar({ info = PERSONAL_INFO }) {
             href="#contact"
             className="inline-flex items-center gap-1.5 rounded-xl bg-white text-black px-4 py-2 text-sm font-medium hover:bg-violet-200 transition-colors"
           >
-            Hire Me
+            Contact
             <ArrowUpRight className="w-3.5 h-3.5" />
           </a>
         </div>
@@ -121,48 +126,97 @@ export default function Navbar({ info = PERSONAL_INFO }) {
         </button>
       </nav>
 
-      {/* Mobile Drawer */}
-      {mobileOpen && (
-        <div className="md:hidden mt-2 mx-auto max-w-6xl glass-card rounded-2xl p-5 flex flex-col gap-4">
-          {NAV_LINKS.map((item) => (
+      {/* Mobile Slide-In Sidebar */}
+      <div
+        onClick={() => setMobileOpen(false)}
+        className={`md:hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-sm transition-opacity duration-300 ${
+          mobileOpen
+            ? "opacity-100 pointer-events-auto"
+            : "opacity-0 pointer-events-none"
+        }`}
+      />
+      <aside
+        className={`md:hidden fixed inset-y-0 right-0 z-50 w-72 bg-[#08080f] border-l border-white/10 shadow-2xl flex flex-col justify-between p-6 transition-transform duration-300 ease-out ${
+          mobileOpen ? "translate-x-0" : "translate-x-full"
+        }`}
+      >
+        <div>
+          <div className="flex items-center justify-between pb-5 border-b border-white/10">
             <a
-              key={item.href}
-              href={item.href}
+              href="#"
               onClick={() => setMobileOpen(false)}
-              className="text-base text-zinc-200 hover:text-white py-1"
+              className="font-display text-lg font-bold tracking-tight flex items-center gap-2.5"
             >
-              {item.label}
+              <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-white/5 border border-white/10 overflow-hidden">
+                <Image
+                  src={info.logoImage || PERSONAL_INFO.logoImage}
+                  alt={`${info.name || PERSONAL_INFO.name} Logo`}
+                  width={36}
+                  height={36}
+                  className="h-full w-full object-contain"
+                />
+              </span>
+              <span className="text-white">
+                {info.name || PERSONAL_INFO.name}
+                <span className="text-cyan-400">.</span>
+              </span>
             </a>
-          ))}
-          <div className="pt-3 border-t border-white/10 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <a
-                href={info.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2 rounded-lg bg-white/5 text-zinc-300"
-              >
-                <GithubIcon className="w-4 h-4" />
-              </a>
-              <a
-                href={info.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-2 rounded-lg bg-white/5 text-zinc-300"
-              >
-                <LinkedinIcon className="w-4 h-4" />
-              </a>
-            </div>
-            <a
-              href="#contact"
+            <button
+              type="button"
               onClick={() => setMobileOpen(false)}
-              className="rounded-xl bg-white text-black px-4 py-2 text-sm font-medium"
+              aria-label="Close Sidebar"
+              className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
             >
-              Hire Me
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          <ul className="mt-6 space-y-2">
+            {NAV_LINKS.map((item) => (
+              <li key={item.href}>
+                <a
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="block rounded-xl px-4 py-3 text-base font-medium text-zinc-200 hover:text-white hover:bg-white/5 transition-colors"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="pt-5 border-t border-white/10 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <a
+              href={info.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="GitHub"
+              className="p-2.5 rounded-xl bg-white/5 text-zinc-300 hover:text-white hover:bg-white/10 transition-colors"
+            >
+              <GithubIcon className="w-4 h-4" />
+            </a>
+            <a
+              href={info.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn"
+              className="p-2.5 rounded-xl bg-white/5 text-zinc-300 hover:text-white hover:bg-white/10 transition-colors"
+            >
+              <LinkedinIcon className="w-4 h-4" />
             </a>
           </div>
+          <a
+            href="#contact"
+            onClick={() => setMobileOpen(false)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-4 py-2.5 text-sm font-semibold text-white shadow-md"
+          >
+            <span>Contact</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
         </div>
-      )}
+      </aside>
     </header>
   );
 }

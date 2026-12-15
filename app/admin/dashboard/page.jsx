@@ -7,8 +7,12 @@ import Swal from "sweetalert2";
 import {
   Award,
   Briefcase,
+  Download,
+  Eye,
+  FileText,
   FolderGit2,
   GraduationCap,
+  Inbox,
   LayoutDashboard,
   Layers,
   Loader2,
@@ -17,6 +21,7 @@ import {
   Menu,
   Pencil,
   Plus,
+  Search,
   Trash2,
   User,
   X,
@@ -29,6 +34,8 @@ const SIDEBAR_ITEMS = [
   { id: "skills", label: "Skills", icon: Layers },
   { id: "experience", label: "Experience & Education", icon: Briefcase },
   { id: "certifications", label: "Certifications", icon: Award },
+  { id: "resume", label: "Resume", icon: FileText },
+  { id: "enquiries", label: "Enquiries", icon: Inbox },
   { id: "contact", label: "Contact Info", icon: Mail },
 ];
 
@@ -49,6 +56,15 @@ export default function AdminDashboardPage() {
     certifications: [],
   });
 
+  // Enquiries state & filters
+  const [enquiries, setEnquiries] = useState([]);
+  const [enquiryFilter, setEnquiryFilter] = useState("all");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+  const [enquirySearch, setEnquirySearch] = useState("");
+  const [loadingEnquiries, setLoadingEnquiries] = useState(false);
+  const [viewEnquiry, setViewEnquiry] = useState(null);
+
   // Modal state for Add / Edit
   const [modalOpen, setModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState("add"); // "add" | "edit"
@@ -56,6 +72,36 @@ export default function AdminDashboardPage() {
   const [editingId, setEditingId] = useState(null);
   const [formState, setFormState] = useState({});
   const [saving, setSaving] = useState(false);
+
+  const loadEnquiries = useCallback(
+    async (
+      filterVal = "all",
+      fromVal = "",
+      toVal = "",
+      searchVal = ""
+    ) => {
+      setLoadingEnquiries(true);
+      try {
+        const params = new URLSearchParams();
+        params.set("filter", filterVal);
+        if (filterVal === "custom") {
+          if (fromVal) params.set("from", fromVal);
+          if (toVal) params.set("to", toVal);
+        }
+        if (searchVal.trim()) {
+          params.set("search", searchVal.trim());
+        }
+        const res = await fetch(`/api/admin/enquiries?${params.toString()}`);
+        if (res.ok) {
+          const data = await res.json();
+          setEnquiries(data.enquiries || []);
+        }
+      } finally {
+        setLoadingEnquiries(false);
+      }
+    },
+    []
+  );
 
   const loadContent = useCallback(async () => {
     const res = await fetch("/api/admin/content");
@@ -83,7 +129,7 @@ export default function AdminDashboardPage() {
         const data = await res.json();
         if (active) {
           setAdminEmail(data.email || "admin@gmail.com");
-          await loadContent();
+          await Promise.all([loadContent(), loadEnquiries("all", "", "", "")]);
           setCheckingAuth(false);
         }
       })
@@ -94,7 +140,7 @@ export default function AdminDashboardPage() {
     return () => {
       active = false;
     };
-  }, [router, loadContent]);
+  }, [router, loadContent, loadEnquiries]);
 
   const handleLogout = async () => {
     const result = await Swal.fire({
@@ -125,6 +171,8 @@ export default function AdminDashboardPage() {
         category: "Tech & Growth",
         subtitle: "",
         description: "",
+        projectUrl: "",
+        supportTag: "",
         techText: "",
       });
     } else if (section === "skills") {
@@ -168,6 +216,8 @@ export default function AdminDashboardPage() {
         category: item.category || "",
         subtitle: item.subtitle || "",
         description: item.description || "",
+        projectUrl: item.projectUrl || "",
+        supportTag: item.supportTag || "",
         techText: (item.tech || []).join(", "),
       });
     } else if (section === "skills") {
@@ -243,6 +293,17 @@ export default function AdminDashboardPage() {
           item?.contactSubtitle ||
           "Have a project in mind, a full-time opportunity, or want to collaborate on Node.js, React, or Next.js? Fill out the form or reach out directly.",
       });
+    } else if (section === "resume") {
+      setFormState({
+        resumeLabel: item?.resumeLabel || "06 // Resume",
+        resumeHeading: item?.resumeHeading || "Curriculum Vitae.",
+        resumeSubtitle:
+          item?.resumeSubtitle ||
+          "Explore or download my resume covering my Node.js & Full-Stack experience at Colourmoon, B.Tech in EEE, and 10+ shipped web platforms.",
+        resumeFile: item?.resumeFile || "",
+        resumeFileName:
+          item?.resumeFileName || "Pulakhanam_Sai_Kiran_Resume.pdf",
+      });
     } else if (section === "headers") {
       setFormState({
         targetSection: item?.targetSection || "skills",
@@ -267,6 +328,8 @@ export default function AdminDashboardPage() {
           category: formState.category,
           subtitle: formState.subtitle,
           description: formState.description,
+          projectUrl: (formState.projectUrl || "").trim(),
+          supportTag: (formState.supportTag || "").trim(),
           tech: formState.techText
             .split(",")
             .map((s) => s.trim())
@@ -344,6 +407,14 @@ export default function AdminDashboardPage() {
           contactLabel: formState.contactLabel,
           contactHeading: formState.contactHeading,
           contactSubtitle: formState.contactSubtitle,
+        };
+      } else if (modalSection === "resume") {
+        payloadData = {
+          resumeLabel: formState.resumeLabel,
+          resumeHeading: formState.resumeHeading,
+          resumeSubtitle: formState.resumeSubtitle,
+          resumeFile: formState.resumeFile,
+          resumeFileName: formState.resumeFileName,
         };
       } else if (modalSection === "headers") {
         const target = formState.targetSection;
@@ -447,6 +518,79 @@ export default function AdminDashboardPage() {
     }
   };
 
+  const handleDeleteEnquiry = async (id) => {
+    const result = await Swal.fire({
+      icon: "warning",
+      title: "Are you sure you want to delete?",
+      showCancelButton: true,
+      confirmButtonText: "Yes",
+      cancelButtonText: "No",
+      confirmButtonColor: "#e11d48",
+      cancelButtonColor: "#64748b",
+      reverseButtons: true,
+    });
+
+    if (!result.isConfirmed) return;
+
+    try {
+      const res = await fetch(
+        `/api/admin/enquiries?id=${encodeURIComponent(id)}`,
+        { method: "DELETE" }
+      );
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || "Delete failed");
+      }
+      await loadEnquiries(enquiryFilter, fromDate, toDate, enquirySearch);
+      await Swal.fire({
+        icon: "success",
+        title: "Deleted Successfully",
+        confirmButtonColor: "#7c3aed",
+      });
+    } catch (error) {
+      await Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: error.message || "Failed to delete enquiry.",
+        confirmButtonColor: "#7c3aed",
+      });
+    }
+  };
+
+  const handleDownloadExcel = () => {
+    const headers = ["#", "Name", "Email", "Phone", "Message", "Date"];
+    const escapeCsv = (val) =>
+      `"${String(val ?? "").replace(/"/g, '""')}"`;
+
+    const rows = enquiries.map((item, idx) => [
+      idx + 1,
+      item.name,
+      item.email,
+      item.phone,
+      item.message,
+      item.createdAt ? new Date(item.createdAt).toLocaleString() : "",
+    ]);
+
+    const csvContent =
+      "\uFEFF" +
+      [headers, ...rows].map((row) => row.map(escapeCsv).join(",")).join("\n");
+
+    const blob = new Blob([csvContent], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute(
+      "download",
+      `enquiries_${new Date().toISOString().slice(0, 10)}.csv`
+    );
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   if (checkingAuth) {
     return (
       <div className="min-h-screen bg-[#f4f6f9] flex items-center justify-center">
@@ -461,7 +605,7 @@ export default function AdminDashboardPage() {
   const profile = content.profile || {};
 
   return (
-    <div className="h-screen overflow-hidden bg-[#f4f6f9] text-slate-900 flex">
+    <div className="h-screen overflow-hidden bg-[#f4f6f9] text-slate-900 selection:bg-violet-600 selection:text-white flex">
       {/* Mobile Overlay */}
       {mobileMenuOpen && (
         <div
@@ -476,8 +620,8 @@ export default function AdminDashboardPage() {
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
-        <div>
-          <div className="px-6 py-6 border-b border-white/10 flex items-center justify-between">
+        <div className="flex-1 min-h-0 flex flex-col">
+          <div className="shrink-0 px-6 py-6 border-b border-white/10 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="h-11 w-11 rounded-xl bg-white/5 border border-white/10 overflow-hidden flex items-center justify-center">
                 <Image
@@ -507,7 +651,7 @@ export default function AdminDashboardPage() {
             </button>
           </div>
 
-          <nav className="p-4 space-y-1.5">
+          <nav className="flex-1 overflow-y-auto p-4 space-y-1.5">
             {SIDEBAR_ITEMS.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
@@ -534,7 +678,7 @@ export default function AdminDashboardPage() {
           </nav>
         </div>
 
-        <div className="p-4 border-t border-white/10">
+        <div className="shrink-0 p-4 border-t border-white/10">
           <button
             type="button"
             onClick={handleLogout}
@@ -768,6 +912,21 @@ export default function AdminDashboardPage() {
                       <p className="text-sm text-slate-600 leading-relaxed mb-4">
                         {project.description}
                       </p>
+                      {project.supportTag && (
+                        <span className="inline-block text-[11px] font-mono font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full mb-3">
+                          {project.supportTag}
+                        </span>
+                      )}
+                      {project.projectUrl && (
+                        <a
+                          href={project.projectUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-block text-xs font-mono text-violet-600 hover:underline truncate max-w-full mb-3"
+                        >
+                          {project.projectUrl}
+                        </a>
+                      )}
                     </div>
                     <div className="flex flex-wrap gap-1.5 pt-3 border-t border-slate-100">
                       {(project.tech || []).map((t) => (
@@ -1104,6 +1263,255 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
+          {activeTab === "resume" && (
+            <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm max-w-3xl space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                <div>
+                  <h2 className="font-display text-xl font-bold text-slate-900">
+                    {profile.resumeHeading || "Curriculum Vitae."}
+                  </h2>
+                  <p className="text-xs font-mono text-slate-400 mt-0.5">
+                    {profile.resumeLabel || "06 // Resume"}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openEditModal("resume", profile)}
+                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-95 cursor-pointer"
+                >
+                  <Pencil className="w-4 h-4" />
+                  <span>Edit / Upload Resume</span>
+                </button>
+              </div>
+
+              <p className="text-sm text-slate-600 leading-relaxed">
+                {profile.resumeSubtitle ||
+                  "Explore or download my resume covering my Node.js & Full-Stack experience at Colourmoon, B.Tech in EEE, and 10+ shipped web platforms."}
+              </p>
+
+              <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <FileText className="w-5 h-5 text-violet-600 shrink-0" />
+                  <div>
+                    <p className="text-sm font-semibold text-slate-800">
+                      {profile.resumeFile
+                        ? profile.resumeFileName ||
+                          "Pulakhanam_Sai_Kiran_Resume.pdf"
+                        : "No resume PDF uploaded yet"}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      {profile.resumeFile
+                        ? "Active on live website"
+                        : "Click 'Edit / Upload Resume' to upload a PDF or paste a link"}
+                    </p>
+                  </div>
+                </div>
+                {profile.resumeFile && (
+                  <a
+                    href={profile.resumeFile}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-lg bg-white border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                  >
+                    Preview
+                  </a>
+                )}
+              </div>
+            </div>
+          )}
+
+          {activeTab === "enquiries" && (
+            <div className="space-y-5">
+              {/* Filter & Excel Bar */}
+              <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {[
+                      { id: "all", label: "All" },
+                      { id: "today", label: "Today" },
+                      { id: "yesterday", label: "Yesterday" },
+                      { id: "custom", label: "Custom Dates" },
+                    ].map((btn) => (
+                      <button
+                        key={btn.id}
+                        type="button"
+                        onClick={() => {
+                          setEnquiryFilter(btn.id);
+                          if (btn.id !== "custom") {
+                            loadEnquiries(btn.id, "", "", enquirySearch);
+                          }
+                        }}
+                        className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                          enquiryFilter === btn.id
+                            ? "bg-gradient-to-r from-violet-600 to-cyan-500 text-white shadow-sm"
+                            : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                        }`}
+                      >
+                        {btn.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleDownloadExcel}
+                    disabled={enquiries.length === 0}
+                    className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm transition-colors cursor-pointer"
+                  >
+                    <Download className="w-4 h-4" />
+                    <span>Download Excel</span>
+                  </button>
+                </div>
+
+                {/* Custom Date Inputs & Search */}
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    loadEnquiries(
+                      enquiryFilter,
+                      fromDate,
+                      toDate,
+                      enquirySearch
+                    );
+                  }}
+                  className="flex flex-wrap items-end gap-3 pt-2 border-t border-slate-100"
+                >
+                  {enquiryFilter === "custom" && (
+                    <>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                          From Date
+                        </label>
+                        <input
+                          type="date"
+                          value={fromDate}
+                          onChange={(e) => setFromDate(e.target.value)}
+                          className="rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-violet-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                          To Date
+                        </label>
+                        <input
+                          type="date"
+                          value={toDate}
+                          onChange={(e) => setToDate(e.target.value)}
+                          className="rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-violet-500"
+                        />
+                      </div>
+                    </>
+                  )}
+
+                  <div className="flex-1 min-w-[200px]">
+                    <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                      Search Enquiries
+                    </label>
+                    <input
+                      type="text"
+                      value={enquirySearch}
+                      onChange={(e) => setEnquirySearch(e.target.value)}
+                      placeholder="Search by name, email, or phone..."
+                      className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-violet-500"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-2 rounded-xl bg-slate-900 hover:bg-slate-800 px-4 py-2 text-xs sm:text-sm font-semibold text-white cursor-pointer"
+                  >
+                    <Search className="w-4 h-4" />
+                    <span>Search</span>
+                  </button>
+                </form>
+              </div>
+
+              {/* Enquiries Table */}
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        <th className="py-3.5 px-4">#</th>
+                        <th className="py-3.5 px-4">Name</th>
+                        <th className="py-3.5 px-4">Email</th>
+                        <th className="py-3.5 px-4">Phone</th>
+                        <th className="py-3.5 px-4">Date</th>
+                        <th className="py-3.5 px-4 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 text-sm">
+                      {loadingEnquiries ? (
+                        <tr>
+                          <td
+                            colSpan={6}
+                            className="py-10 text-center text-slate-400"
+                          >
+                            Loading enquiries...
+                          </td>
+                        </tr>
+                      ) : enquiries.length === 0 ? (
+                        <tr>
+                          <td
+                            colSpan={6}
+                            className="py-10 text-center text-slate-400"
+                          >
+                            No enquiries found for the selected filter.
+                          </td>
+                        </tr>
+                      ) : (
+                        enquiries.map((item, idx) => (
+                          <tr
+                            key={item._id}
+                            className="hover:bg-slate-50/80 transition-colors"
+                          >
+                            <td className="py-3.5 px-4 font-mono text-xs text-slate-400">
+                              {idx + 1}
+                            </td>
+                            <td className="py-3.5 px-4 font-semibold text-slate-900">
+                              {item.name}
+                            </td>
+                            <td className="py-3.5 px-4 text-slate-600">
+                              {item.email}
+                            </td>
+                            <td className="py-3.5 px-4 text-slate-600 font-mono text-xs">
+                              {item.phone}
+                            </td>
+                            <td className="py-3.5 px-4 text-slate-500 text-xs">
+                              {item.createdAt
+                                ? new Date(item.createdAt).toLocaleString()
+                                : "-"}
+                            </td>
+                            <td className="py-3.5 px-4 text-right">
+                              <div className="inline-flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => setViewEnquiry(item)}
+                                  aria-label="View Enquiry"
+                                  className="p-2 rounded-lg text-slate-500 hover:text-cyan-600 hover:bg-cyan-50 transition-colors cursor-pointer"
+                                >
+                                  <Eye className="w-4 h-4" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteEnquiry(item._id)}
+                                  aria-label="Delete Enquiry"
+                                  className="p-2 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
           {activeTab === "contact" && (
             <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm max-w-2xl space-y-5">
               <div className="flex items-center justify-between pb-4 border-b border-slate-100">
@@ -1147,6 +1555,84 @@ export default function AdminDashboardPage() {
           )}
         </main>
       </div>
+
+      {/* View Enquiry Details Modal */}
+      {viewEnquiry && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-slate-200 overflow-hidden">
+            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+              <h3 className="font-display text-lg font-bold text-slate-900">
+                Enquiry Details
+              </h3>
+              <button
+                type="button"
+                onClick={() => setViewEnquiry(null)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+                aria-label="Close Enquiry Modal"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-6 space-y-4 text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <p className="text-xs font-semibold uppercase text-slate-400">
+                    Name
+                  </p>
+                  <p className="font-semibold text-slate-900 mt-0.5">
+                    {viewEnquiry.name}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold uppercase text-slate-400">
+                    Phone
+                  </p>
+                  <p className="font-mono text-slate-800 mt-0.5">
+                    {viewEnquiry.phone}
+                  </p>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <p className="text-xs font-semibold uppercase text-slate-400">
+                    Email
+                  </p>
+                  <p className="text-slate-800 mt-0.5 break-all">
+                    {viewEnquiry.email}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold uppercase text-slate-400">
+                    Submitted On
+                  </p>
+                  <p className="text-slate-600 mt-0.5">
+                    {viewEnquiry.createdAt
+                      ? new Date(viewEnquiry.createdAt).toLocaleString()
+                      : "-"}
+                  </p>
+                </div>
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase text-slate-400 mb-1">
+                  Project Details / Message
+                </p>
+                <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 text-slate-700 leading-relaxed whitespace-pre-wrap">
+                  {viewEnquiry.message}
+                </div>
+              </div>
+              <div className="pt-2 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setViewEnquiry(null)}
+                  className="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Add / Edit Modal Popup */}
       {modalOpen && (
@@ -1225,6 +1711,40 @@ export default function AdminDashboardPage() {
                           description: e.target.value,
                         })
                       }
+                      className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-violet-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Role / Support Tag (optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={formState.supportTag || ""}
+                      onChange={(e) =>
+                        setFormState({
+                          ...formState,
+                          supportTag: e.target.value,
+                        })
+                      }
+                      placeholder="e.g. Supported from Backend"
+                      className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-violet-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Project Link (URL)
+                    </label>
+                    <input
+                      type="url"
+                      value={formState.projectUrl || ""}
+                      onChange={(e) =>
+                        setFormState({
+                          ...formState,
+                          projectUrl: e.target.value,
+                        })
+                      }
+                      placeholder="https://example.com"
                       className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-violet-500"
                     />
                   </div>
@@ -1950,6 +2470,103 @@ export default function AdminDashboardPage() {
                           contactSubtitle: e.target.value,
                         })
                       }
+                      className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-violet-500"
+                    />
+                  </div>
+                </>
+              )}
+
+              {modalSection === "resume" && (
+                <>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Section Label *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={formState.resumeLabel || ""}
+                      onChange={(e) =>
+                        setFormState({
+                          ...formState,
+                          resumeLabel: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-violet-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Section Heading *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={formState.resumeHeading || ""}
+                      onChange={(e) =>
+                        setFormState({
+                          ...formState,
+                          resumeHeading: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-violet-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Subtitle
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={formState.resumeSubtitle || ""}
+                      onChange={(e) =>
+                        setFormState({
+                          ...formState,
+                          resumeSubtitle: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-violet-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Upload Resume PDF
+                    </label>
+                    <input
+                      type="file"
+                      accept="application/pdf"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          if (typeof reader.result === "string") {
+                            setFormState((prev) => ({
+                              ...prev,
+                              resumeFile: reader.result,
+                              resumeFileName: file.name,
+                            }));
+                          }
+                        };
+                        reader.readAsDataURL(file);
+                      }}
+                      className="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-violet-50 file:text-violet-700 hover:file:bg-violet-100"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Or Paste Resume PDF / Google Drive Link
+                    </label>
+                    <input
+                      type="text"
+                      value={formState.resumeFile || ""}
+                      onChange={(e) =>
+                        setFormState({
+                          ...formState,
+                          resumeFile: e.target.value,
+                        })
+                      }
+                      placeholder="https://drive.google.com/..."
                       className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-violet-500"
                     />
                   </div>

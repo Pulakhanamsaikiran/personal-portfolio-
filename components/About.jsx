@@ -10,6 +10,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function About({ info = PERSONAL_INFO, projectCount = 10 }) {
   const sectionRef = useRef(null);
+  const statsRef = useRef(null);
   const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
 
   useEffect(() => {
@@ -31,32 +32,49 @@ export default function About({ info = PERSONAL_INFO, projectCount = 10 }) {
           once: true,
         },
       });
-
-      const statElements = gsap.utils.toArray(".stat-counter");
-      statElements.forEach((el) => {
-        const target = Number(el.dataset.target || 0);
-        const suffix = el.dataset.suffix || "";
-        const counter = { val: 0 };
-
-        el.textContent = `0${suffix}`;
-
-        gsap.to(counter, {
-          val: target,
-          duration: 1.6,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: ".stats-grid",
-            start: "top 85%",
-            once: true,
-          },
-          onUpdate: () => {
-            el.textContent = `${Math.round(counter.val)}${suffix}`;
-          },
-        });
-      });
     }, sectionRef);
 
-    return () => ctx.revert();
+    const statsContainer = statsRef.current;
+    let observer;
+    if (statsContainer) {
+      const statElements = Array.from(
+        statsContainer.querySelectorAll(".stat-counter")
+      );
+      statElements.forEach((el) => {
+        el.textContent = `0${el.dataset.suffix || ""}`;
+      });
+
+      observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              statElements.forEach((el) => {
+                const target = Number(el.dataset.target || 0);
+                const suffix = el.dataset.suffix || "";
+                const counter = { val: 0 };
+                el.textContent = `0${suffix}`;
+                gsap.killTweensOf(counter);
+                gsap.to(counter, {
+                  val: target,
+                  duration: 1.4,
+                  ease: "power2.out",
+                  onUpdate: () => {
+                    el.textContent = `${Math.round(counter.val)}${suffix}`;
+                  },
+                });
+              });
+            }
+          });
+        },
+        { threshold: 0.35 }
+      );
+      observer.observe(statsContainer);
+    }
+
+    return () => {
+      ctx.revert();
+      observer?.disconnect();
+    };
   }, []);
 
   const handleCardMouseMove = (e) => {
@@ -77,7 +95,7 @@ export default function About({ info = PERSONAL_INFO, projectCount = 10 }) {
     <section
       id="about"
       ref={sectionRef}
-      className="relative py-12 sm:py-16 px-4 sm:px-6"
+      className="relative py-8 sm:py-14 px-4 sm:px-6"
     >
       <div className="mx-auto max-w-6xl">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
@@ -113,7 +131,10 @@ export default function About({ info = PERSONAL_INFO, projectCount = 10 }) {
             </div>
 
             {/* Stats Grid */}
-            <div className="about-reveal stats-grid grid grid-cols-3 gap-4 pt-4">
+            <div
+              ref={statsRef}
+              className="about-reveal stats-grid grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-4"
+            >
               {(info.stats || PERSONAL_INFO.stats).map((stat, idx) => {
                 const displayVal = idx === 0 ? `${projectCount}+` : stat.value;
                 const match = String(displayVal).match(/^(\d+)(.*)$/);

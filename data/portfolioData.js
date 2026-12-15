@@ -207,12 +207,12 @@ export const EXPERIENCE = [
 export const EDUCATION = [
   {
     id: "01",
-    period: "2021 — Apr 2025",
-    degree: "B.Tech in EEE",
-    subtitle: "Electrical & Electronics Engineering",
-    institution: "St. Ann's College of Engineering",
+    period: "2019",
+    degree: "SSC / High School",
+    subtitle: "Secondary School Education",
+    institution: "Sri Satya Sai EM School",
     status: "Passed Out",
-    accent: "from-violet-500/30 to-cyan-500/10",
+    accent: "from-emerald-500/30 to-teal-500/10",
   },
   {
     id: "02",
@@ -225,12 +225,12 @@ export const EDUCATION = [
   },
   {
     id: "03",
-    period: "2019",
-    degree: "SSC / High School",
-    subtitle: "Secondary School Education",
-    institution: "Sri Satya Sai EM School",
+    period: "2021 — Apr 2025",
+    degree: "B.Tech in EEE",
+    subtitle: "Electrical & Electronics Engineering",
+    institution: "St. Ann's College of Engineering",
     status: "Passed Out",
-    accent: "from-emerald-500/30 to-teal-500/10",
+    accent: "from-violet-500/30 to-cyan-500/10",
   },
 ];
 

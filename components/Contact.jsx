@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Swal from "sweetalert2";
 import {
   Check,
-  CheckCircle2,
   Copy,
+  Loader2,
   Mail,
   MessageSquare,
   Phone,
@@ -18,10 +19,18 @@ import { PERSONAL_INFO } from "@/data/portfolioData";
 
 gsap.registerPlugin(ScrollTrigger);
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_REGEX = /^[6-9][0-9]{9}$/;
+
 export default function Contact({ info = PERSONAL_INFO }) {
   const sectionRef = useRef(null);
+  const phoneRef = useRef(null);
+  const emailRef = useRef(null);
+  const messageRef = useRef(null);
   const [copied, setCopied] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [serverError, setServerError] = useState("");
+  const [errors, setErrors] = useState({});
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -63,36 +72,102 @@ export default function Contact({ info = PERSONAL_INFO }) {
     }
   };
 
+  const handleEnterNext = (e, nextRef) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      nextRef.current?.focus();
+    }
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    let nextValue = value;
+
+    if (name === "phone") {
+      // Allow digits only, max 10 digits, and first digit must be 6-9
+      nextValue = value.replace(/\D/g, "").slice(0, 10);
+      if (nextValue.length > 0 && !/^[6-9]/.test(nextValue)) {
+        nextValue = nextValue.replace(/^[^6-9]+/, "");
+      }
+    }
+
+    setFormData((prev) => ({ ...prev, [name]: nextValue }));
+    if (errors[name]) {
+      setErrors((prev) => ({ ...prev, [name]: "" }));
+    }
+    if (serverError) setServerError("");
   };
 
-  const handleSubmit = (e) => {
+  const validateForm = () => {
+    const nextErrors = {};
+    const trimmedName = formData.name.trim();
+    const trimmedPhone = formData.phone.trim();
+    const trimmedEmail = formData.email.trim();
+    const trimmedMessage = formData.message.trim();
+
+    if (trimmedName.length < 2) {
+      nextErrors.name = "Please enter your full name (at least 2 characters).";
+    }
+    if (!PHONE_REGEX.test(trimmedPhone)) {
+      nextErrors.phone =
+        "Enter a valid 10-digit mobile number starting with 6, 7, 8, or 9.";
+    }
+    if (!EMAIL_REGEX.test(trimmedEmail)) {
+      nextErrors.email = "Enter a valid email address.";
+    }
+    if (trimmedMessage.length < 10) {
+      nextErrors.message =
+        "Please describe your project (at least 10 characters).";
+    }
+
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const subject = encodeURIComponent(
-      `Portfolio Inquiry from ${formData.name}`
-    );
-    const body = encodeURIComponent(
-      `Name: ${formData.name}\nEmail: ${formData.email}\nPhone: ${formData.phone}\n\nProject / Message:\n${formData.message}`
-    );
-    window.location.href = `mailto:${info.email}?subject=${subject}&body=${body}`;
-    setSubmitted(true);
-  };
+    setServerError("");
 
-  const handleReset = () => {
-    setFormData({ name: "", email: "", phone: "", message: "" });
-    setSubmitted(false);
+    if (!validateForm()) return;
+
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+      const data = await res.json();
+
+      if (!res.ok || !data.success) {
+        setServerError(data.message || "Failed to submit enquiry.");
+        return;
+      }
+
+      setFormData({ name: "", email: "", phone: "", message: "" });
+      setErrors({});
+
+      await Swal.fire({
+        icon: "success",
+        title: "Submitted Successfully",
+        text: "Your project enquiry has been received. I'll reach out to you soon!",
+        confirmButtonColor: "#7c3aed",
+      });
+    } catch {
+      setServerError("Network error. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <section
       id="contact"
       ref={sectionRef}
-      className="relative py-12 sm:py-16 px-4 sm:px-6"
+      className="relative py-8 sm:py-14 px-4 sm:px-6"
     >
       <div className="mx-auto max-w-6xl">
-        <div className="contact-reveal glass-card rounded-[2rem] p-7 sm:p-12 border border-white/10 relative overflow-hidden">
+        <div className="contact-reveal glass-card rounded-[1.5rem] sm:rounded-[2rem] p-5 sm:p-8 lg:p-12 border border-white/10 relative overflow-hidden">
           {/* Background Glow */}
           <div className="absolute -top-32 -left-24 w-80 h-80 rounded-full bg-violet-600/20 blur-3xl pointer-events-none" />
           <div className="absolute -bottom-32 -right-24 w-80 h-80 rounded-full bg-cyan-500/15 blur-3xl pointer-events-none" />
@@ -102,7 +177,7 @@ export default function Contact({ info = PERSONAL_INFO }) {
             <div className="lg:col-span-5 space-y-6">
               <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-cyan-400">
                 <Send className="w-3.5 h-3.5" />
-                <span>{info.contactLabel || "06 // Get In Touch"}</span>
+                <span>{info.contactLabel || "07 // Get In Touch"}</span>
               </div>
 
               <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
@@ -177,33 +252,17 @@ export default function Contact({ info = PERSONAL_INFO }) {
 
             {/* Right Interactive Contact Form */}
             <div className="lg:col-span-7">
-              {submitted ? (
-                <div className="rounded-3xl bg-white/[0.03] border border-emerald-500/30 p-8 sm:p-10 text-center space-y-4">
-                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
-                    <CheckCircle2 className="w-7 h-7" />
-                  </div>
-                  <h3 className="font-display text-2xl font-bold text-white">
-                    Thank you, {formData.name || "Friend"}!
-                  </h3>
-                  <p className="text-sm sm:text-base text-zinc-400 max-w-md mx-auto">
-                    Your email client has been opened with your project details
-                    addressed to{" "}
-                    <span className="text-cyan-300">{info.email}</span>.
-                    I&apos;ll get back to you soon!
-                  </p>
-                  <button
-                    type="button"
-                    onClick={handleReset}
-                    className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-5 py-2.5 text-sm font-medium text-white hover:bg-white/15 transition-colors cursor-pointer"
-                  >
-                    Send Another Message
-                  </button>
-                </div>
-              ) : (
-                <form
-                  onSubmit={handleSubmit}
-                  className="rounded-3xl bg-white/[0.025] border border-white/10 p-6 sm:p-8 space-y-5"
-                >
+              <form
+                noValidate
+                onSubmit={handleSubmit}
+                className="rounded-3xl bg-white/[0.025] border border-white/10 p-6 sm:p-8 space-y-5"
+              >
+                  {serverError && (
+                    <div className="rounded-xl bg-rose-500/10 border border-rose-500/30 px-4 py-3 text-xs sm:text-sm text-rose-300">
+                      {serverError}
+                    </div>
+                  )}
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     {/* Name */}
                     <div>
@@ -219,13 +278,22 @@ export default function Contact({ info = PERSONAL_INFO }) {
                           id="contact-name"
                           name="name"
                           type="text"
-                          required
                           value={formData.name}
                           onChange={handleChange}
+                          onKeyDown={(e) => handleEnterNext(e, phoneRef)}
                           placeholder="Enter your name"
-                          className="w-full rounded-xl bg-black/40 border border-white/10 pl-10 pr-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-violet-500/70 focus:ring-1 focus:ring-violet-500/40 transition-all"
+                          className={`w-full rounded-xl bg-black/40 border pl-10 pr-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-all ${
+                            errors.name
+                              ? "border-rose-500/70 focus:border-rose-500"
+                              : "border-white/10 focus:border-violet-500/70 focus:ring-1 focus:ring-violet-500/40"
+                          }`}
                         />
                       </div>
+                      {errors.name && (
+                        <p className="text-xs text-rose-400 mt-1.5">
+                          {errors.name}
+                        </p>
+                      )}
                     </div>
 
                     {/* Phone */}
@@ -239,16 +307,28 @@ export default function Contact({ info = PERSONAL_INFO }) {
                       <div className="relative">
                         <Phone className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                         <input
+                          ref={phoneRef}
                           id="contact-phone"
                           name="phone"
                           type="tel"
-                          required
+                          inputMode="numeric"
+                          maxLength={10}
                           value={formData.phone}
                           onChange={handleChange}
-                          placeholder="+91 98765 43210"
-                          className="w-full rounded-xl bg-black/40 border border-white/10 pl-10 pr-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-cyan-400/70 focus:ring-1 focus:ring-cyan-400/40 transition-all"
+                          onKeyDown={(e) => handleEnterNext(e, emailRef)}
+                          placeholder="9876543210"
+                          className={`w-full rounded-xl bg-black/40 border pl-10 pr-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-all ${
+                            errors.phone
+                              ? "border-rose-500/70 focus:border-rose-500"
+                              : "border-white/10 focus:border-cyan-400/70 focus:ring-1 focus:ring-cyan-400/40"
+                          }`}
                         />
                       </div>
+                      {errors.phone && (
+                        <p className="text-xs text-rose-400 mt-1.5">
+                          {errors.phone}
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -263,16 +343,26 @@ export default function Contact({ info = PERSONAL_INFO }) {
                     <div className="relative">
                       <Mail className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
+                        ref={emailRef}
                         id="contact-email"
                         name="email"
                         type="email"
-                        required
                         value={formData.email}
                         onChange={handleChange}
+                        onKeyDown={(e) => handleEnterNext(e, messageRef)}
                         placeholder="you@example.com"
-                        className="w-full rounded-xl bg-black/40 border border-white/10 pl-10 pr-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-violet-500/70 focus:ring-1 focus:ring-violet-500/40 transition-all"
+                        className={`w-full rounded-xl bg-black/40 border pl-10 pr-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-all ${
+                          errors.email
+                            ? "border-rose-500/70 focus:border-rose-500"
+                            : "border-white/10 focus:border-violet-500/70 focus:ring-1 focus:ring-violet-500/40"
+                        }`}
                       />
                     </div>
+                    {errors.email && (
+                      <p className="text-xs text-rose-400 mt-1.5">
+                        {errors.email}
+                      </p>
+                    )}
                   </div>
 
                   {/* Project Message */}
@@ -286,28 +376,46 @@ export default function Contact({ info = PERSONAL_INFO }) {
                     <div className="relative">
                       <MessageSquare className="w-4 h-4 text-zinc-500 absolute left-3.5 top-3.5 pointer-events-none" />
                       <textarea
+                        ref={messageRef}
                         id="contact-message"
                         name="message"
                         rows={4}
-                        required
                         value={formData.message}
                         onChange={handleChange}
                         placeholder="Tell me about your project, timeline, or role..."
-                        className="w-full rounded-xl bg-black/40 border border-white/10 pl-10 pr-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-cyan-400/70 focus:ring-1 focus:ring-cyan-400/40 transition-all resize-none"
+                        className={`w-full rounded-xl bg-black/40 border pl-10 pr-4 py-3 text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-all resize-none ${
+                          errors.message
+                            ? "border-rose-500/70 focus:border-rose-500"
+                            : "border-white/10 focus:border-cyan-400/70 focus:ring-1 focus:ring-cyan-400/40"
+                        }`}
                       />
                     </div>
+                    {errors.message && (
+                      <p className="text-xs text-rose-400 mt-1.5">
+                        {errors.message}
+                      </p>
+                    )}
                   </div>
 
                   {/* Submit Button */}
                   <button
                     type="submit"
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-6 py-3.5 text-sm sm:text-base font-semibold text-white shadow-lg shadow-violet-600/25 hover:shadow-violet-500/45 hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer"
+                    disabled={submitting}
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-6 py-3.5 text-sm sm:text-base font-semibold text-white shadow-lg shadow-violet-600/25 hover:shadow-violet-500/45 hover:scale-[1.01] active:scale-[0.99] transition-all disabled:opacity-65 cursor-pointer"
                   >
-                    <Send className="w-4 h-4" />
-                    <span>Submit Project Inquiry</span>
+                    {submitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Submitting...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-4 h-4" />
+                        <span>Submit Project Inquiry</span>
+                      </>
+                    )}
                   </button>
                 </form>
-              )}
             </div>
           </div>
         </div>

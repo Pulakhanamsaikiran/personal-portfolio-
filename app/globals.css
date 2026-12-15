@@ -140,3 +140,9 @@ body {
     animation: none;
   }
 }
+
+@media print {
+  .no-print-resume {
+    display: none !important;
+  }
+}

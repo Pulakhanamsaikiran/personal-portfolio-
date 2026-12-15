@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { FolderGit2, Layers } from "lucide-react";
+import { ArrowUpRight, FolderGit2, Layers, Server } from "lucide-react";
 import { PROJECTS, PROJECT_CATEGORIES } from "@/data/portfolioData";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -77,12 +77,22 @@ function ProjectCard({ project, index }) {
     });
   };
 
+  const projectLink = (project.projectUrl || project.liveUrl || "").trim();
+
+  const handleCardClick = () => {
+    if (!projectLink) return;
+    window.open(projectLink, "_blank", "noopener,noreferrer");
+  };
+
   return (
     <article
       ref={cardRef}
+      onClick={handleCardClick}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={`project-card group glass-card rounded-3xl p-6 sm:p-7 border border-white/10 ${borderGlow} transition-colors relative overflow-hidden flex flex-col justify-between`}
+      className={`project-card h-full w-full group glass-card rounded-3xl p-6 sm:p-7 border border-white/10 ${borderGlow} transition-all duration-300 relative overflow-hidden flex flex-col justify-between ${
+        projectLink ? "cursor-pointer hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-violet-950/40" : ""
+      }`}
     >
       {/* Interactive Mouse Spotlight */}
       <div
@@ -104,33 +114,69 @@ function ProjectCard({ project, index }) {
           <span className="font-mono text-xs text-zinc-400 px-2.5 py-1 rounded-full bg-white/5 border border-white/10">
             #{displayId}
           </span>
-          <span
-            className={`font-mono text-[11px] px-2.5 py-1 rounded-full border ${badgeColor}`}
-          >
-            {project.category}
-          </span>
+          <div className="flex items-center gap-1.5">
+            <span
+              className={`font-mono text-[11px] px-2.5 py-1 rounded-full border ${badgeColor}`}
+            >
+              {project.category}
+            </span>
+            {projectLink && (
+              <span
+                aria-hidden="true"
+                className="p-1.5 rounded-full bg-white/5 border border-white/10 text-zinc-300 group-hover:text-cyan-300 group-hover:border-cyan-400/40 transition-colors"
+              >
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </span>
+            )}
+          </div>
         </div>
 
         <h3 className="font-display text-xl sm:text-2xl font-bold text-white mb-1.5 group-hover:text-cyan-300 transition-colors">
           {project.title}
         </h3>
-        <p className="text-xs sm:text-sm font-medium text-violet-300/90 mb-3.5">
+        <p className="text-xs sm:text-sm font-medium text-violet-300/90 mb-3">
           {project.subtitle}
         </p>
+        {project.supportTag && (
+          <div className="mb-3.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 px-3 py-1 text-[11px] font-mono font-medium text-emerald-300">
+              <Server className="w-3 h-3 text-emerald-400" />
+              <span>{project.supportTag}</span>
+            </span>
+          </div>
+        )}
         <p className="text-sm text-zinc-400 leading-relaxed mb-6">
           {project.description}
         </p>
       </div>
 
-      <div className="relative z-10 flex flex-wrap gap-1.5 pt-4 border-t border-white/10">
-        {project.tech.map((item) => (
-          <span
-            key={item}
-            className="text-[11px] font-mono text-zinc-300 bg-white/5 px-2.5 py-1 rounded-lg border border-white/5"
-          >
-            {item}
-          </span>
-        ))}
+      <div className="relative z-10 space-y-4 pt-4 border-t border-white/10">
+        <div className="flex flex-wrap gap-1.5">
+          {project.tech.map((item) => (
+            <span
+              key={item}
+              className="text-[11px] font-mono text-zinc-300 bg-white/5 px-2.5 py-1 rounded-lg border border-white/5"
+            >
+              {item}
+            </span>
+          ))}
+        </div>
+
+        {projectLink && (
+          <div className="pt-1 flex items-center justify-between">
+            <span className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-violet-600/20 to-cyan-500/20 border border-violet-400/30 px-4 py-1.5 text-xs font-semibold text-cyan-300 group-hover:from-violet-600 group-hover:to-cyan-500 group-hover:text-white group-hover:border-transparent group-hover:shadow-lg group-hover:shadow-violet-600/30 transition-all duration-300">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75 group-hover:bg-white" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-400 group-hover:bg-white" />
+              </span>
+              <span>Explore It</span>
+              <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300" />
+            </span>
+            <span className="font-mono text-[11px] text-zinc-500 group-hover:text-zinc-300 transition-colors">
+              Live Preview
+            </span>
+          </div>
+        )}
       </div>
     </article>
   );
@@ -165,13 +211,18 @@ export default function Projects({ projects = PROJECTS, info = {} }) {
     if (prefersReducedMotion) return;
 
     const ctx = gsap.context(() => {
-      gsap.from(".project-card", {
-        y: 35,
-        opacity: 0,
-        duration: 0.6,
-        stagger: 0.08,
-        ease: "power3.out",
-      });
+      gsap.fromTo(
+        ".project-card",
+        { y: 20, opacity: 0.2 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.45,
+          stagger: 0.04,
+          ease: "power2.out",
+          clearProps: "opacity,transform",
+        }
+      );
     }, sectionRef);
 
     return () => ctx.revert();
@@ -181,7 +232,7 @@ export default function Projects({ projects = PROJECTS, info = {} }) {
     <section
       id="projects"
       ref={sectionRef}
-      className="relative py-12 sm:py-16 px-4 sm:px-6"
+      className="relative py-8 sm:py-14 px-4 sm:px-6"
     >
       <div className="mx-auto max-w-6xl">
         <div className="mb-10">
@@ -231,7 +282,7 @@ export default function Projects({ projects = PROJECTS, info = {} }) {
         </div>
 
         {/* Projects Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 perspective-1000">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 auto-rows-fr gap-6 perspective-1000">
           {filteredProjects.map((project, idx) => (
             <ProjectCard
               key={project._id || project.id || project.title}

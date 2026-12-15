@@ -112,7 +112,12 @@ export async function PUT(request) {
     const { itemsCol, settingsCol } = await ensureSeededContent();
     const now = new Date();
 
-    if (section === "profile" || section === "contact" || section === "headers") {
+    if (
+      section === "profile" ||
+      section === "contact" ||
+      section === "headers" ||
+      section === "resume"
+    ) {
       await settingsCol.updateOne(
         { key: "profile" },
         {

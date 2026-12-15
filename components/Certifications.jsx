@@ -49,7 +49,7 @@ export default function Certifications({
     <section
       id="certifications"
       ref={sectionRef}
-      className="relative py-12 sm:py-16 px-4 sm:px-6"
+      className="relative py-8 sm:py-14 px-4 sm:px-6"
     >
       <div className="mx-auto max-w-6xl">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
@@ -89,7 +89,7 @@ export default function Certifications({
           </a>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
           {certList.map((cert, idx) => {
             const accent = cert.accent || CERT_ACCENTS[idx % CERT_ACCENTS.length];
             return (
