@@ -27,17 +27,22 @@ export default function Resume({ info = PERSONAL_INFO }) {
     if (prefersReducedMotion) return;
 
     const ctx = gsap.context(() => {
-      gsap.from(".resume-reveal", {
-        y: 35,
-        opacity: 0,
-        duration: 0.75,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top 80%",
-          once: true,
-        },
-      });
+      gsap.fromTo(
+        ".resume-reveal",
+        { y: 20, opacity: 0.25 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.55,
+          ease: "power2.out",
+          clearProps: "opacity,transform",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 92%",
+            once: true,
+          },
+        }
+      );
     }, sectionRef);
 
     return () => ctx.revert();

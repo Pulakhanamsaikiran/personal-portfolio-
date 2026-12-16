@@ -42,30 +42,40 @@ export default function Experience({
     if (prefersReducedMotion) return;
 
     const ctx = gsap.context(() => {
-      gsap.from(".exp-current-card", {
-        y: 35,
-        opacity: 0,
-        duration: 0.75,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top 78%",
-          once: true,
-        },
-      });
+      gsap.fromTo(
+        ".exp-current-card",
+        { y: 20, opacity: 0.25 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.55,
+          ease: "power2.out",
+          clearProps: "opacity,transform",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 92%",
+            once: true,
+          },
+        }
+      );
 
-      gsap.from(".edu-card", {
-        y: 35,
-        opacity: 0,
-        duration: 0.75,
-        stagger: 0.14,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: ".edu-grid",
-          start: "top 82%",
-          once: true,
-        },
-      });
+      gsap.fromTo(
+        ".edu-card",
+        { y: 20, opacity: 0.25 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.55,
+          stagger: 0.1,
+          ease: "power2.out",
+          clearProps: "opacity,transform",
+          scrollTrigger: {
+            trigger: ".edu-grid",
+            start: "top 92%",
+            once: true,
+          },
+        }
+      );
     }, sectionRef);
 
     return () => ctx.revert();
