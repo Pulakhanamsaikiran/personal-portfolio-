@@ -81,10 +81,13 @@ export async function POST(request) {
     return response;
   } catch (error) {
     console.error("Admin login error:", error);
+    const isMissingEnv = error?.message === "MONGODB_URI_MISSING";
     return NextResponse.json(
       {
         success: false,
-        message: "Database connection failed. Please check MONGODB_URI.",
+        message: isMissingEnv
+          ? "MONGODB_URI is not set in Vercel Environment Variables."
+          : "Database connection failed. Check MONGODB_URI & MongoDB Atlas IP Access (0.0.0.0/0).",
       },
       { status: 500 }
     );
