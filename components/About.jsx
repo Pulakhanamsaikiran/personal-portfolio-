@@ -108,13 +108,13 @@ export default function About({ info = PERSONAL_INFO, projectCount = 10 }) {
           <div className="lg:col-span-7 space-y-6">
             <div className="about-reveal inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-cyan-400">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>01 // About Me</span>
+              <span>About Me</span>
             </div>
 
             <h2 className="about-reveal font-display text-3xl sm:text-5xl font-bold tracking-tight text-white">
               {(() => {
                 const heading =
-                  info.aboutHeading || "Engineering meets interactive craft.";
+                  info.aboutHeading || "Building reliable web systems.";
                 const words = heading.trim().split(/\s+/);
                 if (words.length <= 2) {
                   return <span className="text-gradient">{heading}</span>;
@@ -178,10 +178,6 @@ export default function About({ info = PERSONAL_INFO, projectCount = 10 }) {
               }}
               className="glass-card rounded-3xl p-6 sm:p-8 border border-white/10 shadow-2xl shadow-violet-950/30 relative overflow-hidden"
             >
-              {/* Ambient Glow */}
-              <div className="absolute -top-24 -right-24 w-48 h-48 rounded-full bg-violet-600/25 blur-3xl pointer-events-none" />
-              <div className="absolute -bottom-24 -left-24 w-48 h-48 rounded-full bg-cyan-500/20 blur-3xl pointer-events-none" />
-
               <div className="relative z-10 space-y-6">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-xs font-mono text-zinc-400">

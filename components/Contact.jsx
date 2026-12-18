@@ -173,22 +173,18 @@ export default function Contact({ info = PERSONAL_INFO }) {
     >
       <div className="mx-auto max-w-6xl">
         <div className="contact-reveal glass-card rounded-[1.5rem] sm:rounded-[2rem] p-5 sm:p-8 lg:p-12 border border-white/10 relative overflow-hidden">
-          {/* Background Glow */}
-          <div className="absolute -top-32 -left-24 w-80 h-80 rounded-full bg-violet-600/20 blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-32 -right-24 w-80 h-80 rounded-full bg-cyan-500/15 blur-3xl pointer-events-none" />
-
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             {/* Left Info Column */}
             <div className="lg:col-span-5 space-y-6">
               <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-cyan-400">
                 <Send className="w-3.5 h-3.5" />
-                <span>{info.contactLabel || "07 // Get In Touch"}</span>
+                <span>{info.contactLabel || "Get In Touch"}</span>
               </div>
 
               <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
                 {(() => {
                   const heading =
-                    info.contactHeading || "Let's build something extraordinary.";
+                    info.contactHeading || "Let's work together.";
                   const words = heading.trim().split(/\s+/);
                   if (words.length <= 1) {
                     return <span className="text-gradient">{heading}</span>;
@@ -205,7 +201,7 @@ export default function Contact({ info = PERSONAL_INFO }) {
 
               <p className="text-zinc-400 text-sm sm:text-base leading-relaxed">
                 {info.contactSubtitle ||
-                  "Have a project in mind, a full-time opportunity, or want to collaborate on Node.js, React, or Next.js? Fill out the form or reach out directly."}
+                  "Looking to discuss a role, project, or collaboration? Send a message below or reach out directly."}
               </p>
 
               {/* Direct Email Copy Box */}
@@ -406,7 +402,7 @@ export default function Contact({ info = PERSONAL_INFO }) {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-6 py-3.5 text-sm sm:text-base font-semibold text-white shadow-lg shadow-violet-600/25 hover:shadow-violet-500/45 hover:scale-[1.01] active:scale-[0.99] transition-all disabled:opacity-65 cursor-pointer"
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-white text-zinc-950 px-6 py-3.5 text-sm sm:text-base font-semibold shadow-lg shadow-black/25 hover:bg-zinc-200 hover:scale-[1.01] active:scale-[0.99] transition-all disabled:opacity-65 cursor-pointer"
                   >
                     {submitting ? (
                       <>

@@ -134,14 +134,14 @@ export default function Hero({ info = PERSONAL_INFO, projectCount = 10 }) {
       ref={heroRef}
       className="relative lg:min-h-[88vh] flex items-center pt-20 pb-8 sm:pt-24 sm:pb-12 px-4 sm:px-6 overflow-hidden"
     >
-      {/* Left-side GSAP Animated Ambient Background */}
+      {/* Left-side GSAP Animated Subtle Background */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-y-0 left-0 w-full lg:w-3/5 overflow-hidden"
       >
-        <div className="hero-left-aura-1 absolute top-20 -left-24 w-[420px] h-[420px] rounded-full bg-violet-600/20 blur-[110px]" />
-        <div className="hero-left-aura-2 absolute bottom-16 left-16 w-[340px] h-[340px] rounded-full bg-cyan-500/15 blur-[100px]" />
-        <div className="hero-left-ring absolute top-28 left-6 sm:left-16 w-[360px] h-[360px] rounded-full border border-dashed border-violet-500/15" />
+        <div className="hero-left-aura-1 absolute top-20 -left-24 w-[420px] h-[420px] rounded-full bg-white/[0.03] blur-[110px]" />
+        <div className="hero-left-aura-2 absolute bottom-16 left-16 w-[340px] h-[340px] rounded-full bg-sky-500/[0.05] blur-[100px]" />
+        <div className="hero-left-ring absolute top-28 left-6 sm:left-16 w-[360px] h-[360px] rounded-full border border-dashed border-white/10" />
       </div>
 
       <div className="mx-auto max-w-6xl w-full relative z-10">
@@ -173,7 +173,7 @@ export default function Hero({ info = PERSONAL_INFO, projectCount = 10 }) {
               )}
               <span className="block overflow-hidden">
                 <span className="hero-title-line block text-zinc-200 text-2xl sm:text-4xl xl:text-5xl mt-2 font-semibold">
-                  {info.heroTitle || "Full-Stack & 3D Web Builder"}
+                  {info.heroTitle || "Node.js & Full-Stack Developer"}
                 </span>
               </span>
             </h1>
@@ -187,7 +187,7 @@ export default function Hero({ info = PERSONAL_INFO, projectCount = 10 }) {
             <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-6 sm:mb-10">
               <a
                 href="#projects"
-                className="hero-cta group inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-cyan-500 px-6 py-3.5 text-sm sm:text-base font-semibold text-white shadow-lg shadow-violet-600/25 hover:shadow-violet-500/45 hover:scale-[1.02] transition-all"
+                className="hero-cta group inline-flex items-center gap-2 rounded-2xl bg-white text-zinc-950 px-6 py-3.5 text-sm sm:text-base font-semibold shadow-lg shadow-black/25 hover:bg-zinc-200 hover:scale-[1.02] transition-all"
               >
                 Explore {projectCount} Projects
                 <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
@@ -248,10 +248,7 @@ export default function Hero({ info = PERSONAL_INFO, projectCount = 10 }) {
               }}
               className="relative w-full max-w-[360px] sm:max-w-[390px]"
             >
-              {/* Outer Ambient Halo */}
-              <div className="absolute -inset-4 rounded-[2.5rem] bg-gradient-to-tr from-violet-600/35 via-cyan-500/20 to-fuchsia-500/30 blur-2xl opacity-75 pointer-events-none" />
-
-              {/* Glass Portrait Frame */}
+              {/* Portrait Frame */}
               <div className="relative glass-card rounded-[2rem] p-3 border border-white/15 shadow-2xl overflow-hidden">
                 {/* Interactive Glare */}
                 <div
@@ -281,7 +278,7 @@ export default function Hero({ info = PERSONAL_INFO, projectCount = 10 }) {
                   <div className="absolute bottom-4 left-4 right-4 z-10 flex items-end justify-between">
                     <div>
                       <p className="font-mono text-[11px] uppercase tracking-widest text-cyan-300">
-                        {info.portraitLabel || "Creative Developer"}
+                        {info.portraitLabel || "Software Developer"}
                       </p>
                       <p className="font-display text-lg font-bold text-white">
                         {info.fullName}

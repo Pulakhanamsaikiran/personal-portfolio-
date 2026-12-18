@@ -85,14 +85,11 @@ export default function Resume({ info = PERSONAL_INFO }) {
     >
       <div className="mx-auto max-w-6xl">
         <div className="resume-reveal glass-card rounded-[1.5rem] sm:rounded-[2rem] p-5 sm:p-8 lg:p-11 border border-white/10 relative overflow-hidden">
-          <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-violet-600/20 blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-cyan-500/15 blur-3xl pointer-events-none" />
-
           <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             <div className="space-y-4 max-w-2xl">
               <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-cyan-400">
                 <FileText className="w-3.5 h-3.5" />
-                <span>{info.resumeLabel || "06 // Resume"}</span>
+                <span>{info.resumeLabel || "Resume"}</span>
               </div>
 
               <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
@@ -114,7 +111,7 @@ export default function Resume({ info = PERSONAL_INFO }) {
 
               <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
                 {info.resumeSubtitle ||
-                  "View my resume covering my Node.js & Full-Stack experience at Colourmoon, B.Tech in EEE, and 10+ shipped web platforms."}
+                  "View my resume covering my Node.js & Full-Stack experience at Colourmoon, B.Tech in EEE, and 10+ shipped projects."}
               </p>
 
               {/* Quick Resume Highlights */}
@@ -140,7 +137,7 @@ export default function Resume({ info = PERSONAL_INFO }) {
                 <button
                   type="button"
                   onClick={() => setViewerOpen(true)}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-cyan-500 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-violet-600/25 hover:shadow-violet-500/45 hover:scale-[1.02] transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-white text-zinc-950 px-6 py-3.5 text-sm font-semibold shadow-lg shadow-black/25 hover:bg-zinc-200 hover:scale-[1.02] transition-all cursor-pointer"
                 >
                   <Eye className="w-4 h-4" />
                   <span>View Resume</span>
@@ -148,7 +145,7 @@ export default function Resume({ info = PERSONAL_INFO }) {
               ) : (
                 <a
                   href="#contact"
-                  className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-cyan-500 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-violet-600/25 hover:shadow-violet-500/45 hover:scale-[1.02] transition-all"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-white text-zinc-950 px-6 py-3.5 text-sm font-semibold shadow-lg shadow-black/25 hover:bg-zinc-200 hover:scale-[1.02] transition-all"
                 >
                   <FileText className="w-4 h-4" />
                   <span>Request Resume</span>

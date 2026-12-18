@@ -41,7 +41,6 @@ function ProjectCard({ project, index }) {
   const [spot, setSpot] = useState({ x: 50, y: 50, active: false });
   const preset = STYLE_PRESETS[index % STYLE_PRESETS.length];
   const borderGlow = project.borderGlow || preset.borderGlow;
-  const gradient = project.gradient || preset.gradient;
   const badgeColor = project.badgeColor || preset.badgeColor;
   const displayId = project.id || String(index + 1).padStart(2, "0");
 
@@ -100,13 +99,8 @@ function ProjectCard({ project, index }) {
         className="pointer-events-none absolute inset-0 transition-opacity duration-300"
         style={{
           opacity: spot.active ? 1 : 0,
-          background: `radial-gradient(360px circle at ${spot.x}% ${spot.y}%, rgba(139,92,246,0.14), transparent 65%)`,
+          background: `radial-gradient(360px circle at ${spot.x}% ${spot.y}%, rgba(255,255,255,0.06), transparent 65%)`,
         }}
-      />
-
-      {/* Top Gradient Mesh */}
-      <div
-        className={`absolute inset-x-0 top-0 h-36 bg-gradient-to-b ${gradient} opacity-55 group-hover:opacity-100 transition-opacity pointer-events-none`}
       />
 
       <div className="relative z-10">
@@ -164,10 +158,10 @@ function ProjectCard({ project, index }) {
 
         {projectLink && (
           <div className="pt-1 flex items-center justify-between">
-            <span className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-violet-600/20 to-cyan-500/20 border border-violet-400/30 px-4 py-1.5 text-xs font-semibold text-cyan-300 group-hover:from-violet-600 group-hover:to-cyan-500 group-hover:text-white group-hover:border-transparent group-hover:shadow-lg group-hover:shadow-violet-600/30 transition-all duration-300">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-4 py-1.5 text-xs font-semibold text-zinc-100 group-hover:bg-white group-hover:text-zinc-950 group-hover:border-transparent transition-all duration-300">
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75 group-hover:bg-white" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-400 group-hover:bg-white" />
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 group-hover:bg-zinc-950" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400 group-hover:bg-zinc-950" />
               </span>
               <span>Explore It</span>
               <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300" />
@@ -238,7 +232,7 @@ export default function Projects({ projects = PROJECTS, info = {} }) {
         <div className="mb-10">
           <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-cyan-400 mb-3">
             <FolderGit2 className="w-3.5 h-3.5" />
-            <span>{info.projectsLabel || "03 // Selected Work"}</span>
+            <span>{info.projectsLabel || "Selected Work"}</span>
           </div>
           <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white">
             <span className="text-gradient">
@@ -263,7 +257,7 @@ export default function Projects({ projects = PROJECTS, info = {} }) {
                 onClick={() => setActiveCategory(category)}
                 className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-medium transition-all cursor-pointer ${
                   isActive
-                    ? "bg-gradient-to-r from-violet-600 to-cyan-500 text-white shadow-lg shadow-violet-600/25"
+                    ? "bg-white text-zinc-950 shadow-md"
                     : "glass-card text-zinc-400 hover:text-white hover:border-white/20"
                 }`}
               >
@@ -271,7 +265,7 @@ export default function Projects({ projects = PROJECTS, info = {} }) {
                 <span>{category}</span>
                 <span
                   className={`font-mono text-[11px] px-1.5 py-0.5 rounded-full ${
-                    isActive ? "bg-white/20 text-white" : "bg-white/5 text-zinc-500"
+                    isActive ? "bg-zinc-900/10 text-zinc-900" : "bg-white/5 text-zinc-500"
                   }`}
                 >
                   {count}

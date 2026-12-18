@@ -9,6 +9,7 @@ import {
   Briefcase,
   Download,
   Eye,
+  EyeOff,
   FileText,
   FolderGit2,
   GraduationCap,
@@ -16,12 +17,14 @@ import {
   LayoutDashboard,
   Layers,
   Loader2,
+  Lock,
   LogOut,
   Mail,
   Menu,
   Pencil,
   Plus,
   Search,
+  Settings,
   Trash2,
   User,
   X,
@@ -37,6 +40,7 @@ const SIDEBAR_ITEMS = [
   { id: "resume", label: "Resume", icon: FileText },
   { id: "enquiries", label: "Enquiries", icon: Inbox },
   { id: "contact", label: "Contact Info", icon: Mail },
+  { id: "settings", label: "Settings", icon: Settings },
 ];
 
 export default function AdminDashboardPage() {
@@ -64,6 +68,19 @@ export default function AdminDashboardPage() {
   const [enquirySearch, setEnquirySearch] = useState("");
   const [loadingEnquiries, setLoadingEnquiries] = useState(false);
   const [viewEnquiry, setViewEnquiry] = useState(null);
+
+  // Settings / Change Password state
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
+  const [showPasswords, setShowPasswords] = useState({
+    current: false,
+    next: false,
+    confirm: false,
+  });
+  const [updatingPassword, setUpdatingPassword] = useState(false);
 
   // Modal state for Add / Edit
   const [modalOpen, setModalOpen] = useState(false);
@@ -591,6 +608,75 @@ export default function AdminDashboardPage() {
     URL.revokeObjectURL(url);
   };
 
+  const handleChangePassword = async (e) => {
+    e.preventDefault();
+
+    if (passwordForm.newPassword.length < 6) {
+      await Swal.fire({
+        icon: "error",
+        title: "Invalid Password",
+        text: "New password must be at least 6 characters.",
+        confirmButtonColor: "#0f172a",
+      });
+      return;
+    }
+
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      await Swal.fire({
+        icon: "error",
+        title: "Mismatch",
+        text: "New password and confirm password do not match.",
+        confirmButtonColor: "#0f172a",
+      });
+      return;
+    }
+
+    setUpdatingPassword(true);
+    try {
+      const res = await fetch("/api/admin/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: adminEmail,
+          ...passwordForm,
+        }),
+      });
+      const data = await res.json();
+
+      if (!res.ok || !data.success) {
+        await Swal.fire({
+          icon: "error",
+          title: "Update Failed",
+          text: data.message || "Unable to update password.",
+          confirmButtonColor: "#0f172a",
+        });
+        return;
+      }
+
+      setPasswordForm({
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+      });
+
+      await Swal.fire({
+        icon: "success",
+        title: "Password Updated",
+        text: data.message || "Your new password is saved in the database.",
+        confirmButtonColor: "#0f172a",
+      });
+    } catch {
+      await Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: "Network error while updating password.",
+        confirmButtonColor: "#0f172a",
+      });
+    } finally {
+      setUpdatingPassword(false);
+    }
+  };
+
   if (checkingAuth) {
     return (
       <div className="min-h-screen bg-[#f4f6f9] flex items-center justify-center">
@@ -666,7 +752,7 @@ export default function AdminDashboardPage() {
                   }}
                   className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all cursor-pointer ${
                     isActive
-                      ? "bg-gradient-to-r from-violet-600 to-cyan-500 text-white shadow-lg shadow-violet-600/20"
+                      ? "bg-slate-900 hover:bg-slate-800 text-white shadow-lg shadow-violet-600/20"
                       : "text-slate-300 hover:text-white hover:bg-white/5"
                   }`}
                 >
@@ -717,7 +803,7 @@ export default function AdminDashboardPage() {
             href="/"
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm hover:opacity-95 transition-opacity shrink-0"
+            className="rounded-xl bg-slate-900 hover:bg-slate-800 px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm hover:opacity-95 transition-opacity shrink-0"
           >
             View Live Site
           </a>
@@ -862,7 +948,7 @@ export default function AdminDashboardPage() {
                   <button
                     type="button"
                     onClick={() => openAddModal("projects")}
-                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-95 cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-slate-900 hover:bg-slate-800 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-95 cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Add Project</span>
@@ -973,7 +1059,7 @@ export default function AdminDashboardPage() {
                   <button
                     type="button"
                     onClick={() => openAddModal("skills")}
-                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-95 cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-slate-900 hover:bg-slate-800 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-95 cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Add Skill</span>
@@ -1051,7 +1137,7 @@ export default function AdminDashboardPage() {
                     <button
                       type="button"
                       onClick={() => openAddModal("experience")}
-                      className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-95 cursor-pointer"
+                      className="inline-flex items-center gap-2 rounded-xl bg-slate-900 hover:bg-slate-800 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-95 cursor-pointer"
                     >
                       <Plus className="w-4 h-4" />
                       <span>Add Experience</span>
@@ -1116,7 +1202,7 @@ export default function AdminDashboardPage() {
                   <button
                     type="button"
                     onClick={() => openAddModal("education")}
-                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-95 cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-slate-900 hover:bg-slate-800 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-95 cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Add Education</span>
@@ -1199,7 +1285,7 @@ export default function AdminDashboardPage() {
                   <button
                     type="button"
                     onClick={() => openAddModal("certifications")}
-                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-95 cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-slate-900 hover:bg-slate-800 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-95 cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Add Certification</span>
@@ -1277,7 +1363,7 @@ export default function AdminDashboardPage() {
                 <button
                   type="button"
                   onClick={() => openEditModal("resume", profile)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-95 cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-slate-900 hover:bg-slate-800 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-95 cursor-pointer"
                 >
                   <Pencil className="w-4 h-4" />
                   <span>Edit / Upload Resume</span>
@@ -1343,7 +1429,7 @@ export default function AdminDashboardPage() {
                         }}
                         className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                           enquiryFilter === btn.id
-                            ? "bg-gradient-to-r from-violet-600 to-cyan-500 text-white shadow-sm"
+                            ? "bg-slate-900 hover:bg-slate-800 text-white shadow-sm"
                             : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                         }`}
                       >
@@ -1551,6 +1637,146 @@ export default function AdminDashboardPage() {
                   {profile.github}
                 </p>
               </div>
+            </div>
+          )}
+
+          {activeTab === "settings" && (
+            <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm max-w-xl space-y-6">
+              <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
+                <div className="h-10 w-10 rounded-xl bg-slate-900 text-white flex items-center justify-center">
+                  <Lock className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="font-display text-lg font-bold text-slate-900">
+                    Change Admin Password
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Account: {adminEmail}
+                  </p>
+                </div>
+              </div>
+
+              <form onSubmit={handleChangePassword} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                    Current Password *
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showPasswords.current ? "text" : "password"}
+                      required
+                      value={passwordForm.currentPassword}
+                      onChange={(e) =>
+                        setPasswordForm({
+                          ...passwordForm,
+                          currentPassword: e.target.value,
+                        })
+                      }
+                      placeholder="Enter current password"
+                      className="w-full rounded-xl border border-slate-200 pl-3.5 pr-10 py-2.5 text-sm focus:outline-none focus:border-slate-900"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setShowPasswords((p) => ({ ...p, current: !p.current }))
+                      }
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                      aria-label="Toggle current password"
+                    >
+                      {showPasswords.current ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                    New Password * (min 6 characters)
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showPasswords.next ? "text" : "password"}
+                      required
+                      minLength={6}
+                      value={passwordForm.newPassword}
+                      onChange={(e) =>
+                        setPasswordForm({
+                          ...passwordForm,
+                          newPassword: e.target.value,
+                        })
+                      }
+                      placeholder="Enter new password"
+                      className="w-full rounded-xl border border-slate-200 pl-3.5 pr-10 py-2.5 text-sm focus:outline-none focus:border-slate-900"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setShowPasswords((p) => ({ ...p, next: !p.next }))
+                      }
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                      aria-label="Toggle new password"
+                    >
+                      {showPasswords.next ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                    Confirm New Password *
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showPasswords.confirm ? "text" : "password"}
+                      required
+                      minLength={6}
+                      value={passwordForm.confirmPassword}
+                      onChange={(e) =>
+                        setPasswordForm({
+                          ...passwordForm,
+                          confirmPassword: e.target.value,
+                        })
+                      }
+                      placeholder="Re-enter new password"
+                      className="w-full rounded-xl border border-slate-200 pl-3.5 pr-10 py-2.5 text-sm focus:outline-none focus:border-slate-900"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setShowPasswords((p) => ({ ...p, confirm: !p.confirm }))
+                      }
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                      aria-label="Toggle confirm password"
+                    >
+                      {showPasswords.confirm ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="pt-2">
+                  <button
+                    type="submit"
+                    disabled={updatingPassword}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 hover:bg-slate-800 px-5 py-2.5 text-sm font-semibold text-white shadow-sm disabled:opacity-60 cursor-pointer"
+                  >
+                    {updatingPassword && (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    )}
+                    <span>Save New Password</span>
+                  </button>
+                </div>
+              </form>
             </div>
           )}
         </main>
@@ -2636,7 +2862,7 @@ export default function AdminDashboardPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 text-sm font-semibold text-white shadow-sm hover:opacity-95 disabled:opacity-60 cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-sm font-semibold text-white shadow-sm hover:opacity-95 disabled:opacity-60 cursor-pointer"
                 >
                   {saving && <Loader2 className="w-4 h-4 animate-spin" />}
                   <span>Save</span>

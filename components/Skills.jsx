@@ -125,12 +125,12 @@ export default function Skills({ skills = DEFAULT_SKILLS, info = {} }) {
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-violet-400 mb-3">
               <Layers className="w-3.5 h-3.5" />
-              <span>{info.skillsLabel || "02 // Core Tech Stack"}</span>
+              <span>{info.skillsLabel || "Tech Stack"}</span>
             </div>
             <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white">
               {(() => {
                 const heading =
-                  info.skillsHeading || "Technologies & Capabilities.";
+                  info.skillsHeading || "Tools & Technologies.";
                 const words = heading.trim().split(/\s+/);
                 if (words.length <= 1) {
                   return <span className="text-gradient">{heading}</span>;
@@ -147,7 +147,7 @@ export default function Skills({ skills = DEFAULT_SKILLS, info = {} }) {
           </div>
           <p className="text-sm sm:text-base text-zinc-400 max-w-md">
             {info.skillsSubtitle ||
-              "Production-tested stack across full-stack JavaScript, modern databases, AI prompt engineering, and interactive UI motion."}
+              "Core languages, frameworks, and tools I use in day-to-day development."}
           </p>
         </div>
 

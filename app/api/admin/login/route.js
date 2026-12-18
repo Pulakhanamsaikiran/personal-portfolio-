@@ -1,15 +1,11 @@
-import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { getDatabase } from "@/lib/mongodb";
+import { hashPassword, verifyPassword } from "@/lib/auth";
 
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "admin@gmail.com";
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "123456";
-
-function hashPassword(password) {
-  const salt = crypto.randomBytes(16).toString("hex");
-  const derivedKey = crypto.scryptSync(password, salt, 64).toString("hex");
-  return `${salt}:${derivedKey}`;
-}
+const DEFAULT_ADMIN_EMAIL = (
+  process.env.ADMIN_EMAIL || "admin@gmail.com"
+).toLowerCase();
+const DEFAULT_ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "123456";
 
 export async function POST(request) {
   try {
@@ -24,36 +20,45 @@ export async function POST(request) {
       );
     }
 
-    if (email !== ADMIN_EMAIL.toLowerCase()) {
+    const db = await getDatabase();
+    const adminsCollection = db.collection("admins");
+
+    const existingAdmin = await adminsCollection.findOne({ email });
+
+    if (!existingAdmin && email !== DEFAULT_ADMIN_EMAIL) {
       return NextResponse.json(
         { success: false, message: "Account Not Found" },
         { status: 404 }
       );
     }
 
-    if (password !== ADMIN_PASSWORD) {
+    const isValid = existingAdmin?.passwordHash
+      ? verifyPassword(password, existingAdmin.passwordHash)
+      : password === DEFAULT_ADMIN_PASSWORD;
+
+    if (!isValid) {
       return NextResponse.json(
         { success: false, message: "Invalid Credentials" },
         { status: 401 }
       );
     }
 
-    const db = await getDatabase();
-    const adminsCollection = db.collection("admins");
-
     const now = new Date();
-    const passwordHash = hashPassword(password);
+    const updateFields = {
+      email,
+      role: "admin",
+      lastLoginAt: now,
+      updatedAt: now,
+    };
+
+    if (!existingAdmin?.passwordHash) {
+      updateFields.passwordHash = hashPassword(password);
+    }
 
     await adminsCollection.updateOne(
       { email },
       {
-        $set: {
-          email,
-          passwordHash,
-          role: "admin",
-          lastLoginAt: now,
-          updatedAt: now,
-        },
+        $set: updateFields,
         $setOnInsert: {
           createdAt: now,
         },

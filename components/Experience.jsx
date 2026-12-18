@@ -14,12 +14,6 @@ import { EDUCATION, EXPERIENCE } from "@/data/portfolioData";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const EDU_ACCENTS = [
-  "from-violet-500/30 to-cyan-500/10",
-  "from-cyan-500/30 to-blue-500/10",
-  "from-emerald-500/30 to-teal-500/10",
-];
-
 export default function Experience({
   experience = EXPERIENCE,
   education = EDUCATION,
@@ -95,11 +89,11 @@ export default function Experience({
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-violet-400 mb-3">
               <Briefcase className="w-3.5 h-3.5" />
-              <span>{info.experienceLabel || "04 // Experience & Education"}</span>
+              <span>{info.experienceLabel || "Experience & Education"}</span>
             </div>
             <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white">
               {(() => {
-                const heading = info.experienceHeading || "Career & Education.";
+                const heading = info.experienceHeading || "Work & Education.";
                 const words = heading.trim().split(/\s+/);
                 if (words.length <= 1) {
                   return <span className="text-gradient">{heading}</span>;
@@ -116,16 +110,13 @@ export default function Experience({
           </div>
           <p className="text-sm sm:text-base text-zinc-400 max-w-md">
             {info.experienceSubtitle ||
-              "Currently building backend systems at Colourmoon, backed by a B.Tech in EEE and 10+ shipped web platforms."}
+              "Currently working as a Node.js Developer at Colourmoon after graduating in B.Tech EEE in 2025."}
           </p>
         </div>
 
         {/* Current Work Experience Spotlight */}
         {currentRole && (
-          <div className="exp-current-card glass-card rounded-3xl p-7 sm:p-9 border border-violet-500/30 relative overflow-hidden mb-10">
-            <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-violet-600/20 blur-3xl pointer-events-none" />
-            <div className="absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-cyan-500/15 blur-3xl pointer-events-none" />
-
+          <div className="exp-current-card glass-card rounded-3xl p-7 sm:p-9 border border-white/10 relative overflow-hidden mb-10">
             <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
               <div className="space-y-4 max-w-3xl">
                 <div className="flex flex-wrap items-center gap-3">
@@ -173,16 +164,11 @@ export default function Experience({
         <div className="edu-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
           {eduList.map((edu, idx) => {
             const displayId = String(idx + 1).padStart(2, "0");
-            const accent = edu.accent || EDU_ACCENTS[idx % EDU_ACCENTS.length];
             return (
               <div
                 key={edu._id || displayId}
-                className="edu-card group glass-card rounded-3xl p-6 sm:p-7 border border-white/10 hover:border-cyan-400/40 transition-colors relative overflow-hidden flex flex-col justify-between"
+                className="edu-card group glass-card rounded-3xl p-6 sm:p-7 border border-white/10 hover:border-white/25 transition-colors relative overflow-hidden flex flex-col justify-between"
               >
-                <div
-                  className={`absolute inset-x-0 top-0 h-28 bg-gradient-to-b ${accent} opacity-60 group-hover:opacity-100 transition-opacity pointer-events-none`}
-                />
-
                 <div className="relative z-10">
                   <div className="flex items-center justify-between gap-2 mb-5">
                     <span className="font-mono text-xs text-zinc-400 px-2.5 py-1 rounded-full bg-white/5 border border-white/10">

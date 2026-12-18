@@ -67,13 +67,14 @@ export default function AdminLoginPage() {
       <div className="w-full max-w-[430px] bg-white rounded-2xl shadow-[0_20px_50px_rgba(15,23,42,0.08)] border border-slate-100 px-8 py-10 sm:px-10">
         {/* Brand Logo */}
         <div className="flex flex-col items-center text-center mb-8">
-          <div className="relative h-24 w-24 mb-4 rounded-2xl bg-[#0a0a12] p-2 shadow-md flex items-center justify-center overflow-hidden">
+          <div className="relative h-36 w-36 sm:h-40 sm:w-40 mb-5 rounded-2xl bg-[#0a0a12] shadow-md flex items-center justify-center overflow-hidden">
             <Image
               src="/assets/logo.png"
               alt="Sai Kiran Logo"
-              width={88}
-              height={88}
+              width={160}
+              height={160}
               priority
+              unoptimized
               className="h-full w-full object-contain"
             />
           </div>
@@ -144,7 +145,7 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 hover:from-violet-700 hover:to-cyan-600 py-3.5 text-sm font-bold tracking-wider text-white shadow-lg shadow-violet-600/25 hover:shadow-violet-600/40 active:scale-[0.99] transition-all disabled:opacity-65 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full rounded-xl bg-slate-900 hover:bg-slate-800 py-3.5 text-sm font-bold tracking-wider text-white shadow-lg shadow-slate-900/20 active:scale-[0.99] transition-all disabled:opacity-65 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
           >
             {loading ? (
               <>

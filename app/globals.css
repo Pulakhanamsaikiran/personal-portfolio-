@@ -65,12 +65,9 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.09);
 }
 
-/* Animated gradient text */
+/* Subtle executive accent text (no rainbow/AI gradient) */
 .text-gradient {
-  background: linear-gradient(120deg, #ffffff 0%, #c4b5fd 45%, #22d3ee 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #38bdf8;
 }
 
 /* 3D perspective card tilt utility */

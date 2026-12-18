@@ -8,12 +8,6 @@ import { CERTIFICATIONS, PERSONAL_INFO } from "@/data/portfolioData";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const CERT_ACCENTS = [
-  "from-violet-500/30 to-cyan-500/10",
-  "from-cyan-500/30 to-blue-500/10",
-  "from-emerald-500/30 to-teal-500/10",
-];
-
 export default function Certifications({
   certifications = CERTIFICATIONS,
   info = PERSONAL_INFO,
@@ -61,7 +55,7 @@ export default function Certifications({
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-cyan-400 mb-3">
               <Award className="w-3.5 h-3.5" />
-              <span>{info.certificationsLabel || "05 // Certifications"}</span>
+              <span>{info.certificationsLabel || "Certifications"}</span>
             </div>
             <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white">
               {(() => {
@@ -95,17 +89,12 @@ export default function Certifications({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-          {certList.map((cert, idx) => {
-            const accent = cert.accent || CERT_ACCENTS[idx % CERT_ACCENTS.length];
+          {certList.map((cert) => {
             return (
               <article
                 key={cert._id || cert.id || cert.title}
-                className="cert-card group glass-card rounded-3xl p-6 sm:p-7 border border-white/10 hover:border-violet-400/45 transition-colors relative overflow-hidden flex flex-col justify-between"
+                className="cert-card group glass-card rounded-3xl p-6 sm:p-7 border border-white/10 hover:border-white/25 transition-colors relative overflow-hidden flex flex-col justify-between"
               >
-                <div
-                  className={`absolute inset-x-0 top-0 h-28 bg-gradient-to-b ${accent} opacity-60 group-hover:opacity-100 transition-opacity pointer-events-none`}
-                />
-
               <div className="relative z-10">
                 <div className="flex items-center justify-between gap-2 mb-5">
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 border border-white/10 text-cyan-400">

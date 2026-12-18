@@ -43,7 +43,7 @@ export default function Navbar({ info = PERSONAL_INFO }) {
       {/* Top Scroll Progress Line */}
       <div
         aria-hidden="true"
-        className="fixed top-0 left-0 h-[2px] bg-gradient-to-r from-violet-500 via-cyan-400 to-emerald-400 z-50 transition-[width] duration-75"
+        className="fixed top-0 left-0 h-[2px] bg-sky-400 z-50 transition-[width] duration-75"
         style={{ width: `${scrollProgress}%` }}
       />
       <nav
@@ -78,7 +78,7 @@ export default function Navbar({ info = PERSONAL_INFO }) {
             <li key={item.href}>
               <a
                 href={item.href}
-                className="hover:text-white transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1.5px] after:bg-gradient-to-r after:from-violet-400 after:to-cyan-400 hover:after:w-full after:transition-all after:duration-300"
+                className="hover:text-white transition-colors relative py-1 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-[1.5px] after:bg-sky-400 hover:after:w-full after:transition-all after:duration-300"
               >
                 {item.label}
               </a>
@@ -210,7 +210,7 @@ export default function Navbar({ info = PERSONAL_INFO }) {
           <a
             href="#contact"
             onClick={() => setMobileOpen(false)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-4 py-2.5 text-sm font-semibold text-white shadow-md"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-white text-zinc-950 px-4 py-2.5 text-sm font-semibold hover:bg-zinc-200 transition-colors"
           >
             <span>Contact</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
