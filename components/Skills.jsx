@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Code2, Layers } from "lucide-react";
 import { GithubIcon } from "@/components/SocialIcons";
 import {
+  CrudIcon,
   CssIcon,
   GsapIcon,
   HtmlIcon,
@@ -15,6 +16,7 @@ import {
   NodeIcon,
   PromptIcon,
   ReactIcon,
+  RestApiIcon,
   TailwindIcon,
   ThreeIcon,
 } from "@/components/TechIcons";
@@ -34,6 +36,8 @@ const ICON_MAP = {
   "node.js": { Icon: NodeIcon, glow: "hover:border-emerald-400/50" },
   gsap: { Icon: GsapIcon, glow: "hover:border-green-400/50" },
   "three.js": { Icon: ThreeIcon, glow: "hover:border-violet-400/50" },
+  "restful apis": { Icon: RestApiIcon, glow: "hover:border-sky-400/50" },
+  "crud operations": { Icon: CrudIcon, glow: "hover:border-emerald-400/50" },
 };
 
 const DEFAULT_SKILLS = [
@@ -43,10 +47,12 @@ const DEFAULT_SKILLS = [
   { name: "JavaScript", category: "Core Language" },
   { name: "HTML5", category: "Markup" },
   { name: "CSS3", category: "Styling" },
+  { name: "RESTful APIs", category: "API Architecture" },
   { name: "GitHub", category: "Version Control" },
   { name: "Prompt Engineering", category: "AI Workflows" },
   { name: "Tailwind CSS", category: "Design System" },
   { name: "Node.js", category: "Backend Runtime" },
+  { name: "CRUD Operations", category: "Database Ops" },
   { name: "GSAP", category: "Motion" },
   { name: "Three.js", category: "3D WebGL" },
 ];

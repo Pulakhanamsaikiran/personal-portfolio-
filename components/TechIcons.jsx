@@ -196,3 +196,45 @@ export function PromptIcon({ className = "w-6 h-6" }) {
     </svg>
   );
 }
+
+export function RestApiIcon({ className = "w-6 h-6" }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
+      <rect
+        x="3"
+        y="5"
+        width="18"
+        height="14"
+        rx="3"
+        fill="#0F172A"
+        stroke="#38BDF8"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M7 10h3M7 14h5M15 9l2 3-2 3"
+        stroke="#38BDF8"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function CrudIcon({ className = "w-6 h-6" }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
+      <ellipse cx="12" cy="6" rx="7.5" ry="2.8" fill="#052E16" stroke="#34D399" strokeWidth="1.5" />
+      <path
+        d="M4.5 6v6c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V6"
+        stroke="#34D399"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M4.5 12v6c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-6"
+        stroke="#34D399"
+        strokeWidth="1.5"
+      />
+    </svg>
+  );
+}
