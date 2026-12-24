@@ -19,29 +19,36 @@ export default function Certifications({
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    if (prefersReducedMotion) return;
+    if (prefersReducedMotion || !sectionRef.current) return;
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".cert-card",
-        { y: 20, opacity: 0.25 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.55,
-          stagger: 0.1,
-          ease: "power2.out",
-          clearProps: "opacity,transform",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 92%",
-            once: true,
-          },
+    const el = sectionRef.current;
+    let animated = false;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && !animated) {
+          animated = true;
+          gsap.fromTo(
+            el.querySelectorAll(".cert-card"),
+            { y: 28, scale: 0.96, opacity: 0.3 },
+            {
+              y: 0,
+              scale: 1,
+              opacity: 1,
+              duration: 0.6,
+              stagger: 0.12,
+              ease: "power3.out",
+              clearProps: "opacity,transform",
+            }
+          );
+          observer.disconnect();
         }
-      );
-    }, sectionRef);
+      },
+      { threshold: 0.12 }
+    );
+    observer.observe(el);
 
-    return () => ctx.revert();
+    return () => observer.disconnect();
   }, []);
 
   return (
@@ -93,7 +100,7 @@ export default function Certifications({
             return (
               <article
                 key={cert._id || cert.id || cert.title}
-                className="cert-card group glass-card rounded-3xl p-6 sm:p-7 border border-white/10 hover:border-white/25 transition-colors relative overflow-hidden flex flex-col justify-between"
+                className="cert-card group glass-card rounded-3xl p-6 sm:p-7 border border-white/10 hover:border-white/25 hover:-translate-y-1.5 transition-all duration-300 relative overflow-hidden flex flex-col justify-between"
               >
               <div className="relative z-10">
                 <div className="flex items-center justify-between gap-2 mb-5">

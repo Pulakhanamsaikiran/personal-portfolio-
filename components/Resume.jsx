@@ -24,28 +24,35 @@ export default function Resume({ info = PERSONAL_INFO }) {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    if (prefersReducedMotion) return;
+    if (prefersReducedMotion || !sectionRef.current) return;
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".resume-reveal",
-        { y: 20, opacity: 0.25 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.55,
-          ease: "power2.out",
-          clearProps: "opacity,transform",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 92%",
-            once: true,
-          },
+    const el = sectionRef.current;
+    let animated = false;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && !animated) {
+          animated = true;
+          gsap.fromTo(
+            el.querySelectorAll(".resume-reveal"),
+            { y: 26, scale: 0.98, opacity: 0.3 },
+            {
+              y: 0,
+              scale: 1,
+              opacity: 1,
+              duration: 0.65,
+              ease: "power3.out",
+              clearProps: "opacity,transform",
+            }
+          );
+          observer.disconnect();
         }
-      );
-    }, sectionRef);
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(el);
 
-    return () => ctx.revert();
+    return () => observer.disconnect();
   }, []);
 
   // Block common print / save / screenshot shortcuts while resume viewer is open

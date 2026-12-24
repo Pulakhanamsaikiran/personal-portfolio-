@@ -33,46 +33,49 @@ export default function Experience({
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    if (prefersReducedMotion) return;
+    if (prefersReducedMotion || !sectionRef.current) return;
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".exp-current-card",
-        { y: 20, opacity: 0.25 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.55,
-          ease: "power2.out",
-          clearProps: "opacity,transform",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 92%",
-            once: true,
-          },
+    const el = sectionRef.current;
+    let animated = false;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && !animated) {
+          animated = true;
+          gsap.fromTo(
+            el.querySelectorAll(".exp-current-card"),
+            { y: 26, scale: 0.98, opacity: 0.3 },
+            {
+              y: 0,
+              scale: 1,
+              opacity: 1,
+              duration: 0.65,
+              ease: "power3.out",
+              clearProps: "opacity,transform",
+            }
+          );
+          gsap.fromTo(
+            el.querySelectorAll(".edu-card"),
+            { y: 28, scale: 0.96, opacity: 0.3 },
+            {
+              y: 0,
+              scale: 1,
+              opacity: 1,
+              duration: 0.6,
+              stagger: 0.12,
+              delay: 0.15,
+              ease: "power3.out",
+              clearProps: "opacity,transform",
+            }
+          );
+          observer.disconnect();
         }
-      );
+      },
+      { threshold: 0.12 }
+    );
+    observer.observe(el);
 
-      gsap.fromTo(
-        ".edu-card",
-        { y: 20, opacity: 0.25 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.55,
-          stagger: 0.1,
-          ease: "power2.out",
-          clearProps: "opacity,transform",
-          scrollTrigger: {
-            trigger: ".edu-grid",
-            start: "top 92%",
-            once: true,
-          },
-        }
-      );
-    }, sectionRef);
-
-    return () => ctx.revert();
+    return () => observer.disconnect();
   }, []);
 
   const currentRole = expList[0];
@@ -167,7 +170,7 @@ export default function Experience({
             return (
               <div
                 key={edu._id || displayId}
-                className="edu-card group glass-card rounded-3xl p-6 sm:p-7 border border-white/10 hover:border-white/25 transition-colors relative overflow-hidden flex flex-col justify-between"
+                className="edu-card group glass-card rounded-3xl p-6 sm:p-7 border border-white/10 hover:border-white/25 hover:-translate-y-1.5 transition-all duration-300 relative overflow-hidden flex flex-col justify-between"
               >
                 <div className="relative z-10">
                   <div className="flex items-center justify-between gap-2 mb-5">

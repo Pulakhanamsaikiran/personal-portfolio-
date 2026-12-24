@@ -202,24 +202,44 @@ export default function Projects({ projects = PROJECTS, info = {} }) {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    if (prefersReducedMotion) return;
+    if (prefersReducedMotion || !sectionRef.current) return;
 
-    const ctx = gsap.context(() => {
+    const el = sectionRef.current;
+    const animateCards = () => {
       gsap.fromTo(
-        ".project-card",
-        { y: 20, opacity: 0.2 },
+        el.querySelectorAll(".project-card"),
+        { y: 28, scale: 0.97, opacity: 0.3 },
         {
           y: 0,
+          scale: 1,
           opacity: 1,
-          duration: 0.45,
-          stagger: 0.04,
-          ease: "power2.out",
+          duration: 0.55,
+          stagger: 0.06,
+          ease: "power3.out",
           clearProps: "opacity,transform",
         }
       );
-    }, sectionRef);
+    };
 
-    return () => ctx.revert();
+    if (activeCategory !== "All") {
+      animateCards();
+      return;
+    }
+
+    let animated = false;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && !animated) {
+          animated = true;
+          animateCards();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.08 }
+    );
+    observer.observe(el);
+
+    return () => observer.disconnect();
   }, [activeCategory]);
 
   return (

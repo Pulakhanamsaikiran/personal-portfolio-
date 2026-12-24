@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Code2, Layers } from "lucide-react";
@@ -86,6 +86,7 @@ function SkillMarqueeBox({ skill }) {
 
 export default function Skills({ skills = DEFAULT_SKILLS, info = {} }) {
   const sectionRef = useRef(null);
+  const [paused, setPaused] = useState(false);
   const list = skills.length > 0 ? skills : DEFAULT_SKILLS;
   const midpoint = Math.ceil(list.length / 2);
   const rowOne = list.slice(0, midpoint);
@@ -95,29 +96,35 @@ export default function Skills({ skills = DEFAULT_SKILLS, info = {} }) {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    if (prefersReducedMotion) return;
+    if (prefersReducedMotion || !sectionRef.current) return;
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".skills-reveal",
-        { y: 20, opacity: 0.25 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.55,
-          stagger: 0.1,
-          ease: "power2.out",
-          clearProps: "opacity,transform",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 92%",
-            once: true,
-          },
+    const el = sectionRef.current;
+    let animated = false;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && !animated) {
+          animated = true;
+          gsap.fromTo(
+            el.querySelectorAll(".skills-reveal"),
+            { y: 26, opacity: 0.3 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.65,
+              stagger: 0.14,
+              ease: "power3.out",
+              clearProps: "opacity,transform",
+            }
+          );
+          observer.disconnect();
         }
-      );
-    }, sectionRef);
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(el);
 
-    return () => ctx.revert();
+    return () => observer.disconnect();
   }, []);
 
   return (
@@ -158,7 +165,14 @@ export default function Skills({ skills = DEFAULT_SKILLS, info = {} }) {
         </div>
 
         {/* Dual Infinite Marquee */}
-        <div className="skills-reveal marquee-wrapper space-y-5 marquee-mask py-2">
+        <div
+          onTouchStart={() => setPaused(true)}
+          onTouchEnd={() => setPaused(false)}
+          onTouchCancel={() => setPaused(false)}
+          className={`skills-reveal marquee-wrapper space-y-5 marquee-mask py-2 ${
+            paused ? "marquee-paused" : ""
+          }`}
+        >
           {/* Row 1 -> Left */}
           <div className="overflow-hidden">
             <div className="animate-marquee-left gap-4">

@@ -32,6 +32,20 @@ export default function Navbar({ info = PERSONAL_INFO }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    if (mobileOpen) {
+      document.body.style.overflow = "hidden";
+      document.documentElement.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
+    };
+  }, [mobileOpen]);
+
   return (
     <header
       className={`fixed top-0 inset-x-0 z-40 px-4 sm:px-6 transition-all duration-300 ${
@@ -129,14 +143,14 @@ export default function Navbar({ info = PERSONAL_INFO }) {
       {/* Mobile Slide-In Sidebar */}
       <div
         onClick={() => setMobileOpen(false)}
-        className={`md:hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-sm transition-opacity duration-300 ${
+        className={`md:hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-sm touch-none transition-opacity duration-300 ${
           mobileOpen
             ? "opacity-100 pointer-events-auto"
             : "opacity-0 pointer-events-none"
         }`}
       />
       <aside
-        className={`md:hidden fixed inset-y-0 right-0 z-50 w-72 bg-[#08080f] border-l border-white/10 shadow-2xl flex flex-col justify-between p-6 transition-transform duration-300 ease-out ${
+        className={`md:hidden fixed inset-y-0 right-0 z-50 w-72 bg-[#08080f] border-l border-white/10 shadow-2xl flex flex-col justify-between p-6 overflow-y-auto overscroll-contain transition-transform duration-300 ease-out ${
           mobileOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >

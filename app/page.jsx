@@ -26,7 +26,7 @@ function PortfolioShell({ data }) {
   const projectCount = projects?.length ?? 10;
 
   return (
-    <div className="relative min-h-screen bg-[#050508] text-[#f4f4f6] noise-overlay">
+    <div className="relative min-h-screen w-full overflow-x-clip bg-[#050508] text-[#f4f4f6] noise-overlay">
       {/* Interactive 3D Three.js WebGL Background */}
       <Scene3D />
 

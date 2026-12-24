@@ -42,29 +42,46 @@ export default function Contact({ info = PERSONAL_INFO }) {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    if (prefersReducedMotion) return;
+    if (prefersReducedMotion || !sectionRef.current) return;
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".contact-reveal",
-        { y: 20, opacity: 0.25 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.55,
-          stagger: 0.1,
-          ease: "power2.out",
-          clearProps: "opacity,transform",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 92%",
-            once: true,
-          },
+    const el = sectionRef.current;
+    let animated = false;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && !animated) {
+          animated = true;
+          gsap.fromTo(
+            el.querySelectorAll(".contact-left"),
+            { x: -24, opacity: 0.3 },
+            {
+              x: 0,
+              opacity: 1,
+              duration: 0.65,
+              ease: "power3.out",
+              clearProps: "opacity,transform",
+            }
+          );
+          gsap.fromTo(
+            el.querySelectorAll(".contact-right"),
+            { x: 24, opacity: 0.3 },
+            {
+              x: 0,
+              opacity: 1,
+              duration: 0.65,
+              delay: 0.1,
+              ease: "power3.out",
+              clearProps: "opacity,transform",
+            }
+          );
+          observer.disconnect();
         }
-      );
-    }, sectionRef);
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(el);
 
-    return () => ctx.revert();
+    return () => observer.disconnect();
   }, []);
 
   const handleCopyEmail = async () => {
@@ -175,7 +192,7 @@ export default function Contact({ info = PERSONAL_INFO }) {
         <div className="contact-reveal glass-card rounded-[1.5rem] sm:rounded-[2rem] p-5 sm:p-8 lg:p-12 border border-white/10 relative overflow-hidden">
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             {/* Left Info Column */}
-            <div className="lg:col-span-5 space-y-6">
+            <div className="contact-left lg:col-span-5 space-y-6">
               <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-cyan-400">
                 <Send className="w-3.5 h-3.5" />
                 <span>{info.contactLabel || "Get In Touch"}</span>
@@ -252,7 +269,7 @@ export default function Contact({ info = PERSONAL_INFO }) {
             </div>
 
             {/* Right Interactive Contact Form */}
-            <div className="lg:col-span-7">
+            <div className="contact-right lg:col-span-7">
               <form
                 noValidate
                 onSubmit={handleSubmit}
